@@ -1,0 +1,2172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DEXIN — S-ZEN // ENTER THE VOID</title>
+  <meta name="description" content="DEXIN // S-ZEN — The shadow speaks in code." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ══════════════════════════════════════════
+       RESET & CUSTOM PROPERTIES
+       ══════════════════════════════════════════ */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --black: #000000;
+      --green: #00ff00;
+      --red: #ff0000;
+      --cyan: #00ffff;
+      --dark-green: #003300;
+      --dark-red: #1a0000;
+      --card-bg: rgba(8,8,8,0.9);
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scrollbar-width: thin;
+      scrollbar-color: var(--green) #0a0a0a;
+    }
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: #050505; }
+    ::-webkit-scrollbar-thumb { background: var(--green); border-radius: 10px; }
+
+    body {
+      background: var(--black);
+      color: #ccc;
+      font-family: 'Share Tech Mono', monospace;
+      overflow-x: hidden;
+    }
+
+    /* ══════════════════════════════════════════
+       LOADING SCREEN
+       ══════════════════════════════════════════ */
+    .loader {
+      position: fixed; inset: 0;
+      z-index: 10000;
+      background: var(--black);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      transition: opacity 0.8s, visibility 0.8s;
+    }
+
+    .loader.hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .loader-sigil {
+      width: 120px; height: 120px;
+      animation: sigSpin 2s linear infinite;
+      filter: drop-shadow(0 0 20px rgba(255,0,0,0.5));
+    }
+
+    @keyframes sigSpin { to { transform: rotate(360deg); } }
+
+    .loader-text {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 14px;
+      letter-spacing: 6px;
+      color: var(--green);
+      text-shadow: 0 0 8px rgba(0,255,0,0.4);
+    }
+
+    .loader-bar-wrap {
+      width: 200px; height: 2px;
+      background: rgba(0,255,0,0.1);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .loader-bar {
+      height: 100%;
+      background: var(--green);
+      box-shadow: 0 0 10px var(--green);
+      width: 0%;
+      animation: loadBar 2s ease-out forwards;
+    }
+
+    @keyframes loadBar { to { width: 100%; } }
+
+    /* ══════════════════════════════════════════
+       GLOBAL OVERLAYS (fixed)
+       ══════════════════════════════════════════ */
+    #matrix-bg {
+      position: fixed; inset: 0; z-index: 0;
+      opacity: 0.07; pointer-events: none;
+    }
+
+    .global-grid {
+      position: fixed; inset: 0; z-index: 0;
+      background-image:
+        linear-gradient(rgba(0,255,0,0.012) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,255,0,0.012) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+    }
+
+    .noise-overlay {
+      position: fixed; inset: 0; z-index: 1;
+      opacity: 0.045;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 256px 256px;
+      pointer-events: none;
+      animation: noiseShift 0.15s steps(3) infinite;
+    }
+
+    @keyframes noiseShift {
+      0% { transform: translate(0,0); }
+      33% { transform: translate(-2px,1px); }
+      66% { transform: translate(1px,-1px); }
+      100% { transform: translate(0,0); }
+    }
+
+    .scanlines-overlay {
+      position: fixed; inset: 0; z-index: 1;
+      background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,255,0,0.006) 2px, rgba(0,255,0,0.006) 3px);
+      pointer-events: none;
+    }
+
+    /* ══════════════════════════════════════════
+       PARTICLE CANVAS
+       ══════════════════════════════════════════ */
+    #particles {
+      position: fixed; inset: 0; z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ══════════════════════════════════════════
+       CURSOR GLOW
+       ══════════════════════════════════════════ */
+    .cursor-glow {
+      position: fixed;
+      width: 400px; height: 400px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,0,0,0.035) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 2;
+      transform: translate(-50%, -50%);
+      transition: left 0.15s ease-out, top 0.15s ease-out;
+    }
+
+    /* ══════════════════════════════════════════
+       FIXED S-COLUMN (LEFT)
+       ══════════════════════════════════════════ */
+    .s-column-fixed {
+      position: fixed;
+      left: 18px; top: 50%;
+      transform: translateY(-50%);
+      display: flex; flex-direction: column;
+      align-items: center; gap: 1px;
+      z-index: 100;
+      font-size: 24px; font-weight: 700;
+    }
+
+    .s-l {
+      color: var(--green);
+      text-shadow: 0 0 4px var(--green), 0 0 12px var(--green), 0 0 28px rgba(0,255,0,0.35);
+      animation: sFlick var(--d,3s) infinite;
+      animation-delay: var(--dl,0s);
+      transition: all 0.3s;
+    }
+
+    .s-l:hover {
+      color: var(--cyan);
+      text-shadow: 0 0 4px var(--cyan), 0 0 16px var(--cyan), 0 0 40px rgba(0,255,255,0.5);
+      transform: scale(1.3);
+    }
+
+    @keyframes sFlick {
+      0%,8%,100%{opacity:1; text-shadow:0 0 4px #0f0,0 0 12px #0f0,0 0 28px rgba(0,255,0,.35);}
+      2%{opacity:.05;text-shadow:none;}
+      4%{opacity:1;}
+      6%{opacity:.1;text-shadow:none;}
+      45%{opacity:1;}
+      46%{opacity:.2;}
+      47%{opacity:1;}
+    }
+
+    .s-accent-line {
+      position: fixed;
+      left: 48px; top: 6%; height: 88%; width: 1px;
+      background: linear-gradient(180deg, transparent, var(--green) 12%, var(--green) 88%, transparent);
+      box-shadow: 0 0 6px var(--green), 0 0 16px rgba(0,255,0,0.2);
+      z-index: 100;
+      animation: lineFlick 5s infinite;
+    }
+
+    @keyframes lineFlick { 0%,100%{opacity:1;} 40%{opacity:0.4;} 42%{opacity:1;} 70%{opacity:0.1;} 71%{opacity:1;} }
+
+    /* ══════════════════════════════════════════
+       NAVBAR
+       ══════════════════════════════════════════ */
+    .nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 500;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 30px 12px 70px;
+      background: rgba(0,0,0,0.7);
+      border-bottom: 1px solid rgba(0,255,0,0.06);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: transform 0.35s;
+    }
+
+    .nav-logo {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900; font-size: 18px;
+      color: var(--red);
+      text-shadow: 0 0 8px rgba(255,0,0,0.5), 2px 2px 0 rgba(0,255,255,0.2);
+      letter-spacing: 5px;
+    }
+
+    .nav-links { display: flex; gap: 24px; list-style: none; }
+
+    .nav-links a {
+      font-size: 11px; letter-spacing: 3px;
+      color: rgba(0,255,0,0.4);
+      text-decoration: none;
+      transition: all 0.3s;
+      position: relative;
+      padding: 4px 0;
+    }
+
+    .nav-links a:hover {
+      color: var(--green);
+      text-shadow: 0 0 8px rgba(0,255,0,0.5);
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute; bottom: 0; left: 0;
+      width: 0; height: 1px;
+      background: var(--green);
+      box-shadow: 0 0 6px var(--green);
+      transition: width 0.3s;
+    }
+
+    .nav-links a:hover::after { width: 100%; }
+
+    .nav-right {
+      display: flex; align-items: center; gap: 16px;
+    }
+
+    .nav-tg {
+      font-size: 10px; letter-spacing: 2px;
+      color: var(--cyan);
+      text-decoration: none;
+      border: 1px solid rgba(0,255,255,0.2);
+      padding: 5px 14px;
+      transition: all 0.3s;
+    }
+
+    .nav-tg:hover {
+      background: rgba(0,255,255,0.08);
+      box-shadow: 0 0 15px rgba(0,255,255,0.2);
+    }
+
+    .nav-dot-wrap {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 10px; color: rgba(0,255,0,0.3); letter-spacing: 2px;
+    }
+
+    .nav-dot {
+      width: 5px; height: 5px; border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 6px var(--green);
+      animation: dotPulse 1.5s infinite;
+    }
+
+    @keyframes dotPulse { 0%,100%{opacity:1;transform:scale(1);} 50%{opacity:0.3;transform:scale(0.6);} }
+
+    /* ══════════════════════════════════════════
+       SCROLL-REVEAL ANIMATIONS
+       ══════════════════════════════════════════ */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .reveal-left {
+      opacity: 0;
+      transform: translateX(-60px);
+      transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+    }
+
+    .reveal-left.visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .reveal-right {
+      opacity: 0;
+      transform: translateX(60px);
+      transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+    }
+
+    .reveal-right.visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .reveal-scale {
+      opacity: 0;
+      transform: scale(0.8);
+      transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+    }
+
+    .reveal-scale.visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* ══════════════════════════════════════════
+       SECTION BASICS
+       ══════════════════════════════════════════ */
+    section {
+      position: relative; z-index: 10;
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 100px 70px 100px 80px;
+    }
+
+    .sec-label {
+      position: absolute; top: 30px; right: 30px;
+      font-size: 9px; letter-spacing: 5px;
+      color: rgba(0,255,0,0.1);
+    }
+
+    .sec-num {
+      position: absolute; top: 28px; left: 70px;
+      font-family: 'Orbitron',sans-serif;
+      font-size: 60px; font-weight: 900;
+      color: rgba(255,0,0,0.03);
+      letter-spacing: 4px;
+      pointer-events: none;
+    }
+
+    /* ══════════════════════════════════════════
+       HERO
+       ══════════════════════════════════════════ */
+    #hero {
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    .hero-inner {
+      position: relative;
+      display: flex; align-items: center; justify-content: center;
+      width: 100%; max-width: 1200px;
+      gap: 50px;
+    }
+
+    /* Arcane circle */
+    .arcane-wrapper {
+      position: relative;
+      width: 480px; height: 480px;
+      flex-shrink: 0;
+    }
+
+    .arcane-circle {
+      width: 100%; height: 100%;
+      object-fit: contain;
+      animation: arcSpin 35s linear infinite;
+      filter: drop-shadow(0 0 25px rgba(255,0,0,0.35)) drop-shadow(0 0 50px rgba(255,0,0,0.12));
+      transition: filter 0.5s;
+    }
+
+    .arcane-wrapper:hover .arcane-circle {
+      filter: drop-shadow(0 0 40px rgba(255,0,0,0.6)) drop-shadow(0 0 80px rgba(255,0,0,0.25));
+      animation-duration: 8s;
+    }
+
+    @keyframes arcSpin { to { transform: rotate(360deg); } }
+
+    .arcane-pulse {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%,-50%);
+      width: 350px; height: 350px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,0,0,0.1) 0%, transparent 70%);
+      animation: pulse 4s ease-in-out infinite;
+      z-index: -1;
+    }
+
+    @keyframes pulse {
+      0%,100% { transform: translate(-50%,-50%) scale(1); opacity:1; }
+      50% { transform: translate(-50%,-50%) scale(1.4); opacity:0.3; }
+    }
+
+    .arc-ring {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%,-50%);
+      border-radius: 50%;
+      border: 1px solid;
+      pointer-events: none;
+    }
+
+    .arc-ring-1 {
+      width: 520px; height: 520px;
+      border-color: rgba(255,0,0,0.06);
+      animation: arcSpin 60s linear infinite reverse;
+    }
+
+    .arc-ring-2 {
+      width: 560px; height: 560px;
+      border-color: rgba(0,255,0,0.03);
+      border-style: dashed;
+      animation: arcSpin 90s linear infinite;
+    }
+
+    /* Center text on circle */
+    .hero-center {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%,-50%);
+      text-align: center; z-index: 20;
+    }
+
+    .hero-dexin {
+      font-family: 'Orbitron',sans-serif;
+      font-weight: 900; font-size: 64px;
+      color: var(--red);
+      letter-spacing: 14px;
+      text-shadow: 0 0 10px var(--red), 0 0 40px rgba(255,0,0,0.5), 4px 4px 0 rgba(0,255,255,0.3);
+      animation: heroGlitch 5s infinite;
+      position: relative;
+    }
+
+    .hero-dexin::before {
+      content: 'DEXIN';
+      position: absolute; top:0; left:0;
+      color: var(--cyan);
+      text-shadow: 0 0 15px rgba(0,255,255,0.3);
+      z-index: -1;
+      clip-path: polygon(0 0,100% 0,100% 32%,0 32%);
+      animation: chromaC 5s infinite;
+    }
+
+    .hero-dexin::after {
+      content: 'DEXIN';
+      position: absolute; top:0; left:0;
+      color: var(--green);
+      text-shadow: 0 0 10px rgba(0,255,0,0.3);
+      z-index: -1;
+      clip-path: polygon(0 68%,100% 68%,100% 100%,0 100%);
+      animation: chromaG 5s infinite;
+    }
+
+    @keyframes heroGlitch {
+      0%,85%,100%{transform:translate(0);}
+      86%{transform:translate(-6px,3px);filter:brightness(1.5);}
+      87%{transform:translate(6px,-3px);}
+      88%{transform:translate(-3px,1px);filter:none;}
+      89%{transform:translate(0);}
+      93%{transform:translate(4px,2px);}
+      94%{transform:translate(-4px,-2px);}
+      95%{transform:translate(0);}
+    }
+
+    @keyframes chromaC {
+      0%,85%,100%{transform:translate(0);opacity:.6;}
+      86%{transform:translate(10px,-5px);opacity:1;}
+      87%{transform:translate(-10px,5px);}
+      88%{transform:translate(0);opacity:.3;}
+      89%{transform:translate(0);opacity:.6;}
+    }
+
+    @keyframes chromaG {
+      0%,85%,100%{transform:translate(0);opacity:.4;}
+      86%{transform:translate(-8px,4px);opacity:1;}
+      87%{transform:translate(8px,-4px);}
+      88%{transform:translate(0);opacity:.2;}
+      89%{transform:translate(0);opacity:.4;}
+    }
+
+    .hero-sub {
+      font-size: 12px; letter-spacing: 8px;
+      color: rgba(0,255,0,0.5);
+      text-shadow: 0 0 6px rgba(0,255,0,0.2);
+      margin-top: 6px;
+    }
+
+    /* Right side text */
+    .hero-right {
+      display: flex; flex-direction: column; gap: 18px;
+      max-width: 380px;
+    }
+
+    .hero-tagline {
+      font-family: 'Rajdhani',sans-serif;
+      font-size: 38px; font-weight: 700;
+      color: rgba(255,255,255,0.9);
+      line-height: 1.25;
+    }
+
+    .hero-tagline .rd { color:var(--red); text-shadow:0 0 10px rgba(255,0,0,0.4); }
+    .hero-tagline .gr { color:var(--green); text-shadow:0 0 10px rgba(0,255,0,0.4); }
+    .hero-tagline .cy { color:var(--cyan); text-shadow:0 0 10px rgba(0,255,255,0.4); }
+
+    .hero-desc {
+      font-size: 13px; color: rgba(255,255,255,0.3);
+      line-height: 1.9; letter-spacing: 1px;
+    }
+
+    /* Typing cursor effect */
+    .typing-line {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 13px;
+      color: var(--green);
+      text-shadow: 0 0 6px rgba(0,255,0,0.3);
+      margin: 4px 0 12px;
+    }
+
+    .typing-line .prompt { color:var(--cyan); }
+    .typing-text { overflow: hidden; white-space: nowrap; border-right: 2px solid var(--green);
+      animation: typing 3.5s steps(30) 2.5s forwards, blinkCaret 0.75s step-end infinite;
+      width: 0;
+    }
+
+    @keyframes typing { to { width: 100%; } }
+    @keyframes blinkCaret { 50% { border-color: transparent; } }
+
+    .hero-btns {
+      display: flex; gap: 12px; flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 12px 26px;
+      font-family: 'Share Tech Mono',monospace;
+      font-size: 12px; letter-spacing: 3px;
+      color: var(--black); background: var(--green);
+      text-decoration: none; border: none; cursor: pointer;
+      box-shadow: 0 0 20px rgba(0,255,0,0.3), inset 0 0 20px rgba(0,255,0,0.1);
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-primary::before {
+      content: '';
+      position: absolute; top: 50%; left: -100%;
+      width: 200%; height: 200%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+      transform: translateY(-50%) rotate(25deg);
+      transition: left 0.5s;
+    }
+
+    .btn-primary:hover::before { left: 100%; }
+
+    .btn-primary:hover {
+      background: var(--cyan);
+      box-shadow: 0 0 30px rgba(0,255,255,0.5);
+      transform: translateY(-2px);
+    }
+
+    .btn-outline {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 12px 26px;
+      font-family: 'Share Tech Mono',monospace;
+      font-size: 12px; letter-spacing: 3px;
+      color: var(--red); background: transparent;
+      text-decoration: none; cursor: pointer;
+      border: 1px solid rgba(255,0,0,0.3);
+      transition: all 0.3s;
+    }
+
+    .btn-outline:hover {
+      background: rgba(255,0,0,0.06);
+      box-shadow: 0 0 20px rgba(255,0,0,0.2);
+      transform: translateY(-2px);
+    }
+
+    /* Scroll indicator */
+    .scroll-hint {
+      position: absolute; bottom: 30px;
+      left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column;
+      align-items: center; gap: 8px;
+      font-size: 10px; letter-spacing: 4px;
+      color: rgba(0,255,0,0.15);
+    }
+
+    .scroll-arrow {
+      width: 16px; height: 16px;
+      border-right: 1px solid rgba(0,255,0,0.3);
+      border-bottom: 1px solid rgba(0,255,0,0.3);
+      transform: rotate(45deg);
+      animation: scrollBounce 2s infinite;
+    }
+
+    @keyframes scrollBounce {
+      0%,100% { transform: rotate(45deg) translateY(0); opacity:0.3; }
+      50% { transform: rotate(45deg) translateY(6px); opacity:0.8; }
+    }
+
+    /* ══════════════════════════════════════════
+       DIVIDERS & S BORDERS
+       ══════════════════════════════════════════ */
+    .divider {
+      position: relative; z-index: 10;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(0,255,0,0.08) 30%, rgba(255,0,0,0.06) 70%, transparent);
+    }
+
+    .s-h-border {
+      position: relative; z-index: 10;
+      display: flex; align-items: center; justify-content: center;
+      gap: 14px; padding: 5px 0;
+      font-size: 14px; font-weight: 700;
+      color: var(--green);
+      text-shadow: 0 0 3px var(--green), 0 0 8px var(--green);
+      overflow: hidden;
+    }
+
+    .s-h-border span {
+      animation: sFlick var(--d,3s) infinite;
+      animation-delay: var(--dl,0s);
+      transition: all 0.2s;
+      cursor: default;
+    }
+
+    .s-h-border span:hover {
+      color: var(--cyan);
+      text-shadow: 0 0 6px var(--cyan), 0 0 20px var(--cyan);
+      transform: scale(1.4);
+    }
+
+    /* ══════════════════════════════════════════
+       SECTION — IDENTITY
+       ══════════════════════════════════════════ */
+    #identity {
+      background: linear-gradient(180deg, var(--black), #050101 50%, var(--black));
+    }
+
+    .identity-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 50px; max-width: 1100px; width: 100%;
+    }
+
+    .section-title {
+      font-family: 'Orbitron',sans-serif;
+      font-weight: 900; font-size: 36px;
+      color: var(--green);
+      text-shadow: 0 0 8px var(--green), 0 0 25px rgba(0,255,0,0.25);
+      letter-spacing: 5px;
+      position: relative;
+      margin-bottom: 8px;
+    }
+
+    .section-title::before {
+      content: attr(data-text);
+      position: absolute; top:0; left:0;
+      color: var(--red); text-shadow: 0 0 8px var(--red);
+      z-index: -1;
+      clip-path: polygon(0 0,100% 0,100% 25%,0 25%);
+      animation: titleSlice 6s infinite;
+    }
+
+    @keyframes titleSlice {
+      0%,93%,100%{transform:translate(0);}
+      94%{transform:translate(4px,-2px);}
+      95%{transform:translate(-4px,2px);}
+      96%{transform:translate(0);}
+    }
+
+    .id-bio {
+      font-size: 13px; color: rgba(255,255,255,0.35);
+      line-height: 2; letter-spacing: 0.5px;
+    }
+
+    .id-bio strong { color:var(--green); text-shadow:0 0 3px rgba(0,255,0,0.25); }
+
+    /* Stats */
+    .stat-row { display: flex; gap: 12px; margin-top: 8px; }
+
+    .stat-card {
+      flex: 1; padding: 18px 12px;
+      border: 1px solid rgba(0,255,0,0.08);
+      background: rgba(0,255,0,0.015);
+      text-align: center;
+      transition: all 0.4s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::after {
+      content: '';
+      position: absolute; top: 0; left: -100%;
+      width: 100%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(0,255,0,0.04), transparent);
+      transition: left 0.6s;
+    }
+
+    .stat-card:hover::after { left: 100%; }
+
+    .stat-card:hover {
+      border-color: rgba(0,255,0,0.3);
+      box-shadow: 0 0 25px rgba(0,255,0,0.06);
+      transform: translateY(-3px);
+    }
+
+    .stat-num {
+      font-family: 'Orbitron',sans-serif;
+      font-size: 26px; font-weight: 900;
+      color: var(--red);
+      text-shadow: 0 0 8px rgba(255,0,0,0.35);
+    }
+
+    .stat-label {
+      font-size: 9px; letter-spacing: 3px;
+      color: rgba(0,255,0,0.35);
+      margin-top: 5px;
+    }
+
+    /* Right side */
+    .id-right {
+      display: flex; flex-direction: column;
+      align-items: center; gap: 18px;
+    }
+
+    .id-arcane {
+      width: 220px; height: 220px;
+      object-fit: contain;
+      animation: arcSpin 22s linear infinite reverse;
+      filter: drop-shadow(0 0 15px rgba(255,0,0,0.25));
+      opacity: 0.65;
+      transition: all 0.5s;
+    }
+
+    .id-arcane:hover {
+      opacity: 1;
+      filter: drop-shadow(0 0 30px rgba(255,0,0,0.5));
+      animation-duration: 5s;
+    }
+
+    /* Terminal */
+    .terminal {
+      width: 100%;
+      background: rgba(0,10,0,0.5);
+      border: 1px solid rgba(0,255,0,0.1);
+      border-radius: 6px;
+      overflow: hidden;
+      transition: all 0.3s;
+    }
+
+    .terminal:hover {
+      border-color: rgba(0,255,0,0.25);
+      box-shadow: 0 0 20px rgba(0,255,0,0.05);
+    }
+
+    .term-header {
+      padding: 8px 14px;
+      background: rgba(0,255,0,0.04);
+      border-bottom: 1px solid rgba(0,255,0,0.06);
+      display: flex; align-items: center; gap: 6px;
+    }
+
+    .td { width: 8px; height: 8px; border-radius: 50%; }
+    .td.r { background:#ff0000; box-shadow:0 0 3px #f00; }
+    .td.y { background:#555; }
+    .td.g { background:#00ff00; box-shadow:0 0 3px #0f0; }
+
+    .term-title { font-size: 10px; color:rgba(0,255,0,0.3); letter-spacing:2px; margin-left:8px; }
+
+    .term-body {
+      padding: 16px 18px;
+      line-height: 1.9;
+      font-size: 12px;
+      color: rgba(0,255,0,0.5);
+    }
+
+    .term-body .p { color:var(--cyan); }
+    .term-body .v { color:var(--green); text-shadow:0 0 3px rgba(0,255,0,0.2); }
+    .term-body .w { color:var(--red); }
+
+    .term-cursor {
+      display: inline-block;
+      width: 7px; height: 13px;
+      background: var(--green);
+      animation: blinkCaret 0.7s step-end infinite;
+      vertical-align: middle;
+      margin-left: 2px;
+    }
+
+    /* ══════════════════════════════════════════
+       SECTION — ARSENAL
+       ══════════════════════════════════════════ */
+    .arsenal-content { max-width: 1100px; width: 100%; }
+
+    .arsenal-grid {
+      display: grid;
+      grid-template-columns: repeat(3,1fr);
+      gap: 16px;
+      margin-top: 32px;
+    }
+
+    .skill-card {
+      background: var(--card-bg);
+      border: 1px solid rgba(var(--rgb,0,255,0),0.08);
+      padding: 26px 20px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.4s cubic-bezier(0.25,0.8,0.25,1);
+    }
+
+    .skill-card::before {
+      content: '';
+      position: absolute; top:0; left:30%; right:30%;
+      height: 2px;
+      background: rgb(var(--rgb,0,255,0));
+      box-shadow: 0 0 8px rgb(var(--rgb,0,255,0));
+      transition: all 0.4s;
+    }
+
+    .skill-card::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at 50% 0, rgba(var(--rgb,0,255,0),0.03), transparent 60%);
+      opacity: 0;
+      transition: opacity 0.4s;
+    }
+
+    .skill-card:hover {
+      border-color: rgba(var(--rgb,0,255,0),0.25);
+      box-shadow: 0 4px 40px rgba(var(--rgb,0,255,0),0.08);
+      transform: translateY(-6px);
+    }
+
+    .skill-card:hover::before { left:0; right:0; }
+    .skill-card:hover::after { opacity:1; }
+
+    .skill-icon { font-size: 32px; margin-bottom: 10px; }
+
+    .skill-name {
+      font-family: 'Orbitron',sans-serif;
+      font-weight: 700; font-size: 16px;
+      color: rgb(var(--rgb,0,255,0));
+      text-shadow: 0 0 6px rgb(var(--rgb,0,255,0));
+      letter-spacing: 3px;
+      margin-bottom: 8px;
+    }
+
+    .skill-desc {
+      font-size: 11px; color: rgba(255,255,255,0.25);
+      line-height: 1.7; letter-spacing: 0.5px;
+    }
+
+    .skill-bar {
+      margin-top: 14px; height: 3px;
+      background: rgba(255,255,255,0.04);
+      border-radius: 2px; overflow: hidden;
+    }
+
+    .skill-fill {
+      height: 100%;
+      background: rgb(var(--rgb,0,255,0));
+      box-shadow: 0 0 6px rgb(var(--rgb,0,255,0));
+      border-radius: 2px;
+      width: 0;
+      transition: width 1.5s cubic-bezier(0.25,0.8,0.25,1);
+    }
+
+    .skill-card.visible .skill-fill {
+      width: var(--pct,90%);
+    }
+
+    /* ══════════════════════════════════════════
+       SECTION — HALL OF SHADOWS (FLEX/TIMELINE)
+       ══════════════════════════════════════════ */
+    #flex { background: linear-gradient(180deg, var(--black), #030003 50%, var(--black)); }
+
+    .flex-content { max-width: 900px; width: 100%; }
+
+    .timeline {
+      position: relative;
+      padding-left: 40px;
+      margin-top: 32px;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute; top: 0; bottom: 0; left: 14px;
+      width: 1px;
+      background: linear-gradient(180deg, var(--green), var(--red) 50%, rgba(0,255,0,0.1));
+    }
+
+    .tl-item {
+      position: relative;
+      padding: 18px 24px;
+      margin-bottom: 16px;
+      border: 1px solid rgba(255,0,0,0.05);
+      background: rgba(255,0,0,0.01);
+      transition: all 0.4s;
+    }
+
+    .tl-item::before {
+      content: '';
+      position: absolute;
+      left: -33px; top: 24px;
+      width: 9px; height: 9px;
+      border-radius: 50%;
+      background: var(--red);
+      box-shadow: 0 0 8px var(--red), 0 0 20px rgba(255,0,0,0.3);
+    }
+
+    .tl-item:hover {
+      border-color: rgba(255,0,0,0.15);
+      background: rgba(255,0,0,0.025);
+      box-shadow: 0 0 30px rgba(255,0,0,0.04);
+      transform: translateX(6px);
+    }
+
+    .tl-item:hover::before {
+      box-shadow: 0 0 12px var(--red), 0 0 30px rgba(255,0,0,0.5);
+    }
+
+    .tl-date {
+      font-family: 'Orbitron',sans-serif;
+      font-size: 11px; font-weight: 700;
+      color: var(--cyan);
+      letter-spacing: 3px;
+      margin-bottom: 6px;
+    }
+
+    .tl-title {
+      font-family: 'Orbitron',sans-serif;
+      font-size: 15px; font-weight: 700;
+      color: var(--red);
+      letter-spacing: 3px;
+      text-shadow: 0 0 6px rgba(255,0,0,0.3);
+      margin-bottom: 4px;
+    }
+
+    .tl-desc {
+      font-size: 12px; color:rgba(255,255,255,0.3);
+      line-height: 1.7; letter-spacing: 0.5px;
+    }
+
+    /* ══════════════════════════════════════════
+       SECTION — RULES / CODE
+       ══════════════════════════════════════════ */
+    #rules {
+      background: var(--black);
+    }
+
+    .rules-content {
+      max-width: 800px; width: 100%;
+      text-align: center;
+    }
+
+    .rules-list {
+      list-style: none;
+      margin-top: 28px;
+      display: flex; flex-direction: column;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .rules-list li {
+      display: flex; align-items: flex-start; gap: 14px;
+      padding: 16px 20px;
+      border: 1px solid rgba(0,255,255,0.05);
+      background: rgba(0,255,255,0.008);
+      font-size: 13px;
+      color: rgba(255,255,255,0.35);
+      letter-spacing: 0.5px;
+      line-height: 1.7;
+      transition: all 0.3s;
+    }
+
+    .rules-list li:hover {
+      border-color: rgba(0,255,255,0.15);
+      background: rgba(0,255,255,0.02);
+      transform: translateX(4px);
+    }
+
+    .rule-num {
+      font-family: 'Orbitron',sans-serif;
+      font-weight: 900;
+      color: var(--red);
+      text-shadow: 0 0 6px rgba(255,0,0,0.3);
+      font-size: 18px;
+      min-width: 30px;
+    }
+
+    /* ══════════════════════════════════════════
+       SECTION — CONNECT
+       ══════════════════════════════════════════ */
+    #connect {
+      min-height: 80vh;
+    }
+
+    .connect-content {
+      max-width: 700px; width: 100%;
+      text-align: center;
+      display: flex; flex-direction: column;
+      align-items: center; gap: 24px;
+    }
+
+    .connect-arcane {
+      width: 150px; height: 150px;
+      object-fit: contain;
+      animation: arcSpin 18s linear infinite;
+      filter: drop-shadow(0 0 12px rgba(255,0,0,0.25));
+      opacity: 0.45;
+      transition: all 0.5s;
+    }
+
+    .connect-arcane:hover {
+      opacity: 0.9;
+      filter: drop-shadow(0 0 25px rgba(255,0,0,0.5));
+      animation-duration: 4s;
+    }
+
+    .connect-desc {
+      font-size: 13px;
+      color: rgba(255,255,255,0.3);
+      letter-spacing: 1.5px;
+      line-height: 1.9;
+    }
+
+    .connect-cards {
+      display: flex; gap: 16px; flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .connect-card {
+      display: flex; flex-direction: column;
+      align-items: center; gap: 10px;
+      padding: 24px 32px;
+      border: 1px solid;
+      text-decoration: none;
+      transition: all 0.4s;
+      min-width: 180px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .connect-card::before {
+      content: '';
+      position: absolute; inset: 0;
+      opacity: 0;
+      transition: opacity 0.4s;
+    }
+
+    .connect-card:hover::before { opacity:1; }
+    .connect-card:hover { transform: translateY(-4px); }
+
+    .connect-card.tg {
+      border-color: rgba(0,255,255,0.15);
+      color: var(--cyan);
+    }
+    .connect-card.tg::before { background: radial-gradient(circle at 50% 100%, rgba(0,255,255,0.06), transparent); }
+    .connect-card.tg:hover { box-shadow: 0 0 30px rgba(0,255,255,0.12); border-color:rgba(0,255,255,0.35); }
+
+    .connect-card.ch {
+      border-color: rgba(0,255,0,0.15);
+      color: var(--green);
+    }
+    .connect-card.ch::before { background: radial-gradient(circle at 50% 100%, rgba(0,255,0,0.06), transparent); }
+    .connect-card.ch:hover { box-shadow: 0 0 30px rgba(0,255,0,0.12); border-color:rgba(0,255,0,0.35); }
+
+    .cc-icon { font-size: 28px; }
+    .cc-label { font-family:'Orbitron',sans-serif; font-size:12px; font-weight:700; letter-spacing:3px; }
+    .cc-handle { font-size:11px; opacity:0.5; letter-spacing:1px; }
+
+    .connect-warn {
+      font-size: 10px; color:rgba(255,0,0,0.2); letter-spacing:3px; margin-top:8px;
+    }
+
+    /* ══════════════════════════════════════════
+       FOOTER
+       ══════════════════════════════════════════ */
+    footer {
+      position: relative; z-index: 10;
+      text-align: center;
+      padding: 24px 20px;
+      border-top: 1px solid rgba(0,255,0,0.04);
+    }
+
+    footer p {
+      font-size: 10px; color:rgba(0,255,0,0.12);
+      letter-spacing: 4px;
+    }
+
+    /* ══════════════════════════════════════════
+       GLITCH-BOX (Easter egg on hover)
+       ══════════════════════════════════════════ */
+    .glitch-box {
+      animation: none;
+    }
+
+    .glitch-box:hover {
+      animation: glitchShake 0.2s steps(3) 3;
+    }
+
+    @keyframes glitchShake {
+      0% { transform:translate(0); }
+      25% { transform:translate(-3px,2px); }
+      50% { transform:translate(3px,-1px); }
+      75% { transform:translate(-2px,-2px); }
+      100% { transform:translate(0); }
+    }
+
+    /* ══════════════════════════════════════════
+       AUDIO VISUALIZER BAR (decorative)
+       ══════════════════════════════════════════ */
+    .viz-bar {
+      position: fixed;
+      bottom: 0; left: 60px; right: 0;
+      height: 30px;
+      z-index: 5;
+      display: flex; align-items: flex-end;
+      gap: 2px; padding: 0 30px;
+      pointer-events: none;
+    }
+
+    .viz-line {
+      flex: 1;
+      background: var(--green);
+      opacity: 0.06;
+      animation: vizPulse var(--vd,1s) ease-in-out infinite;
+      animation-delay: var(--vdl,0s);
+      border-radius: 1px 1px 0 0;
+    }
+
+    @keyframes vizPulse {
+      0%,100% { height: var(--vh1,3px); }
+      50% { height: var(--vh2,12px); }
+    }
+
+    /* ══════════════════════════════════════════
+       AUDIO CONTROL PANEL
+       ══════════════════════════════════════════ */
+    .audio-panel {
+      position: fixed;
+      bottom: 24px; right: 24px;
+      z-index: 600;
+      width: 200px;
+      background: rgba(0,0,0,0.88);
+      border: 1px solid rgba(0,255,0,0.2);
+      box-shadow: 0 0 15px rgba(0,255,0,0.1);
+      padding: 12px;
+      display: flex; flex-direction: column; gap: 8px;
+      backdrop-filter: blur(8px);
+      transition: all 0.3s;
+    }
+    
+    .audio-panel:hover {
+      border-color: var(--green);
+      box-shadow: 0 0 20px rgba(0,255,0,0.2);
+    }
+    
+    .ap-header {
+      display: flex; align-items: center; gap: 6px;
+      border-bottom: 1px solid rgba(0,255,0,0.1);
+      padding-bottom: 6px;
+    }
+    
+    .ap-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--red);
+      box-shadow: 0 0 4px var(--red);
+      animation: apDotBlink 1s infinite alternate;
+    }
+    
+    @keyframes apDotBlink { from { opacity: 0.3; } to { opacity: 1; } }
+    
+    .ap-title {
+      font-size: 9px; letter-spacing: 1px; color: rgba(0,255,0,0.45);
+    }
+    
+    .ap-track {
+      font-size: 10px; color: var(--cyan); text-shadow: 0 0 4px rgba(0,255,255,0.3);
+      letter-spacing: 1px; text-transform: uppercase;
+      margin: 2px 0;
+    }
+    
+    .ap-buttons {
+      display: flex; gap: 4px;
+    }
+    
+    .ap-btn {
+      flex: 1;
+      background: transparent;
+      border: 1px solid rgba(0,255,0,0.25);
+      color: rgba(0,255,0,0.5);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 8px;
+      padding: 5px 0;
+      cursor: pointer;
+      letter-spacing: 1px;
+      transition: all 0.2s;
+      outline: none;
+    }
+    
+    .ap-btn:hover {
+      border-color: var(--green);
+      color: var(--green);
+    }
+    
+    .ap-btn.active {
+      background: var(--green);
+      color: var(--black);
+      border-color: var(--green);
+      box-shadow: 0 0 10px rgba(0,255,0,0.3);
+      font-weight: 700;
+    }
+
+    /* ══════════════════════════════════════════
+       SECTION — STANDALONE ASSETS
+       ══════════════════════════════════════════ */
+    #assets {
+      background: linear-gradient(180deg, var(--black), #030103 50%, var(--black));
+    }
+    
+    .assets-content { max-width: 1100px; width: 100%; }
+    
+    .assets-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      margin-top: 24px;
+    }
+    
+    .asset-card {
+      background: var(--card-bg);
+      border: 1px solid rgba(var(--rgb,0,255,0),0.06);
+      padding: 24px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.4s cubic-bezier(0.25,0.8,0.25,1);
+    }
+    
+    .asset-card::before {
+      content: '';
+      position: absolute; top:0; left:35%; right:35%;
+      height: 2px;
+      background: rgb(var(--rgb,0,255,0));
+      box-shadow: 0 0 8px rgb(var(--rgb,0,255,0));
+      transition: all 0.4s;
+    }
+    
+    .asset-card:hover {
+      border-color: rgba(var(--rgb,0,255,0),0.25);
+      box-shadow: 0 4px 30px rgba(var(--rgb,0,255,0),0.08);
+      transform: translateY(-5px);
+    }
+    
+    .asset-card:hover::before { left:0; right:0; }
+    
+    .asset-icon { font-size: 32px; }
+    
+    .asset-title {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700; font-size: 14px;
+      color: rgb(var(--rgb,0,255,0));
+      text-shadow: 0 0 6px rgb(var(--rgb,0,255,0));
+      letter-spacing: 2px;
+    }
+    
+    .asset-info {
+      font-size: 11px; color: rgba(255,255,255,0.2);
+      letter-spacing: 1px;
+    }
+    
+    .asset-btn {
+      display: inline-block;
+      width: 100%;
+      padding: 10px 0;
+      background: transparent;
+      border: 1px solid rgba(var(--rgb,0,255,0),0.3);
+      color: rgb(var(--rgb,0,255,0));
+      font-size: 11px;
+      font-family: 'Share Tech Mono', monospace;
+      letter-spacing: 2px;
+      text-decoration: none;
+      transition: all 0.3s;
+      margin-top: 8px;
+    }
+    
+    .asset-btn:hover {
+      background: rgb(var(--rgb,0,255,0));
+      color: var(--black);
+      box-shadow: 0 0 15px rgba(var(--rgb,0,255,0),0.3);
+    }
+
+    /* Click-to-enter overlay */
+    .click-overlay {
+      position: fixed; inset: 0;
+      z-index: 9999;
+      background: rgba(0,0,0,0.95);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 20px;
+      cursor: pointer;
+      transition: opacity 0.6s, visibility 0.6s;
+    }
+
+    .click-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .click-overlay img {
+      width: 100px; height: 100px;
+      animation: sigSpin 3s linear infinite;
+      filter: drop-shadow(0 0 20px rgba(255,0,0,0.4));
+    }
+
+    .click-overlay .click-text {
+      font-family: 'Orbitron',sans-serif;
+      font-size: 16px;
+      letter-spacing: 6px;
+      color: var(--green);
+      text-shadow: 0 0 10px rgba(0,255,0,0.4);
+      animation: blinkCaret 1.2s step-end infinite;
+    }
+
+    .click-overlay .click-sub {
+      font-size: 10px;
+      letter-spacing: 3px;
+      color: rgba(0,255,0,0.25);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══ CLICK TO ENTER ═══ -->
+  <div class="click-overlay" id="click-overlay">
+    <img src="1000081355.jpg" alt="Seal" />
+    <div class="click-text">CLICK TO ENTER</div>
+    <div class="click-sub">🔊 AUDIO EXPERIENCE ENABLED</div>
+  </div>
+
+  <!-- ═══ LOADER ═══ -->
+  <div class="loader" id="loader">
+    <img src="1000081355.jpg" alt="Seal" class="loader-sigil" />
+    <div class="loader-text">INITIALIZING</div>
+    <div class="loader-bar-wrap"><div class="loader-bar"></div></div>
+  </div>
+
+  <!-- ═══ OVERLAYS ═══ -->
+  <canvas id="matrix-bg"></canvas>
+  <canvas id="particles"></canvas>
+  <div class="global-grid"></div>
+  <div class="noise-overlay"></div>
+  <div class="scanlines-overlay"></div>
+  <div class="cursor-glow" id="cursor-glow"></div>
+
+  <!-- ═══ S COLUMN ═══ -->
+  <div class="s-column-fixed" id="s-col"></div>
+  <div class="s-accent-line"></div>
+
+  <!-- ═══ AUDIO CONTROL PANEL ═══ -->
+  <div class="audio-panel" id="audio-panel">
+    <div class="ap-header">
+      <div class="ap-dot"></div>
+      <span class="ap-title">AUDIO_CONTROL.EXE</span>
+    </div>
+    <div class="ap-track" id="ap-track">STATE: MUTED</div>
+    <div class="ap-buttons">
+      <button class="ap-btn active" id="ap-mute" title="Mute all sound">MUTE</button>
+      <button class="ap-btn" id="ap-ambient" title="Play dark ambient hum">AMBIENT</button>
+      <button class="ap-btn" id="ap-apple" title="Play 8-bit Bad Apple melody">BAD APPLE</button>
+    </div>
+  </div>
+
+  <!-- ═══ NAVBAR ═══ -->
+  <nav class="nav" id="nav">
+    <div class="nav-logo glitch-box">DEXIN</div>
+    <ul class="nav-links">
+      <li><a href="#hero">HOME</a></li>
+      <li><a href="#identity">IDENTITY</a></li>
+      <li><a href="#arsenal">ARSENAL</a></li>
+      <li><a href="#flex">TIMELINE</a></li>
+      <li><a href="#rules">CODE</a></li>
+      <li><a href="#assets">ASSETS</a></li>
+      <li><a href="#connect">CONNECT</a></li>
+    </ul>
+    <div class="nav-right">
+      <a href="https://t.me/xdexIn" target="_blank" class="nav-tg">✈ @xdexIn</a>
+      <div class="nav-dot-wrap"><div class="nav-dot"></div>ONLINE</div>
+    </div>
+  </nav>
+
+  <!-- ═══ AUDIO VIZ ═══ -->
+  <div class="viz-bar" id="viz-bar"></div>
+
+  <!-- ══════════════════════════════════════
+       HERO
+       ══════════════════════════════════════ -->
+  <section id="hero">
+    <span class="sec-label">SUMMON</span>
+    <span class="sec-num">01</span>
+    <div class="hero-inner">
+      <div class="arcane-wrapper reveal-scale">
+        <div class="arc-ring arc-ring-1"></div>
+        <div class="arc-ring arc-ring-2"></div>
+        <div class="arcane-pulse"></div>
+        <img src="1000081355.jpg" alt="Arcane Seal" class="arcane-circle" />
+        <div class="hero-center">
+          <div class="hero-dexin">DEXIN</div>
+          <div class="hero-sub">S - Z E N</div>
+        </div>
+      </div>
+
+      <div class="hero-right reveal-right">
+        <div class="hero-tagline">
+          The <span class="rd">shadow</span> that speaks<br/>
+          in <span class="gr">encrypted</span> <span class="cy">code</span>.
+        </div>
+        <div class="typing-line">
+          <span class="prompt">$</span>
+          <span class="typing-text">sudo ./summon --target=DEXIN --mode=ghost</span>
+        </div>
+        <p class="hero-desc">
+          CARDER &bull; BYPASSER &bull; DIGITAL GHOST<br/>
+          Operating from the void since 2021.<br/>
+          The seal is activated. You've been summoned.
+        </p>
+        <div class="hero-btns">
+          <a href="https://t.me/xdexIn" target="_blank" class="btn-primary">⚡ CONTACT ME</a>
+          <a href="https://t.me/onebypasser" target="_blank" class="btn-outline">📡 CHANNEL</a>
+        </div>
+      </div>
+    </div>
+    <div class="scroll-hint">
+      <div class="scroll-arrow"></div>
+      SCROLL
+    </div>
+  </section>
+
+  <div class="s-h-border" id="sb1"></div>
+  <div class="divider"></div>
+
+  <!-- ══════════════════════════════════════
+       IDENTITY
+       ══════════════════════════════════════ -->
+  <section id="identity">
+    <span class="sec-label">IDENTITY</span>
+    <span class="sec-num">02</span>
+    <div class="identity-grid">
+      <div class="id-left reveal-left">
+        <div class="section-title" data-text="WHO IS DEXIN?">WHO IS DEXIN?</div>
+        <div class="id-bio">
+          A <strong>digital phantom</strong> who moves through firewalls like smoke through cracks. Known in the underground as the one who <strong>never leaves a trace</strong>.<br/><br/>
+          Specializing in <strong>bypassing security layers</strong>, exploiting payment gateways, and crafting tools that make the impossible — routine.<br/><br/>
+          The <strong>arcane seal</strong> is my signature. If you see it — you know who was there. No selling, no drama. <strong>Just the craft.</strong>
+        </div>
+        <div class="stat-row">
+          <div class="stat-card glitch-box">
+            <div class="stat-num" data-count="3">0</div>
+            <div class="stat-label">YEARS ACTIVE</div>
+          </div>
+          <div class="stat-card glitch-box">
+            <div class="stat-num">∞</div>
+            <div class="stat-label">BYPASSES</div>
+          </div>
+          <div class="stat-card glitch-box">
+            <div class="stat-num" data-count="0">0</div>
+            <div class="stat-label">TRACES LEFT</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="id-right reveal-right">
+        <img src="1000081355.jpg" alt="Seal" class="id-arcane" />
+        <div class="terminal">
+          <div class="term-header">
+            <div class="td r"></div><div class="td y"></div><div class="td g"></div>
+            <span class="term-title">dexin@void:~</span>
+          </div>
+          <div class="term-body">
+            <div><span class="p">$</span> whoami</div>
+            <div><span class="v">DEXIN // S-ZEN</span></div>
+            <div><span class="p">$</span> cat /etc/shadow</div>
+            <div><span class="w">[ACCESS DENIED]</span> — just kidding 😏</div>
+            <div><span class="p">$</span> echo $STATUS</div>
+            <div><span class="v">UNTOUCHABLE</span></div>
+            <div><span class="p">$</span> uptime</div>
+            <div><span class="v">3 years, 0 days down</span></div>
+            <div><span class="p">$</span> curl -s t.me/<span class="v">xdexIn</span></div>
+            <div><span class="v">Connection established ✓</span></div>
+            <div><span class="p">$</span> <span class="term-cursor"></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+  <div class="s-h-border" id="sb2"></div>
+  <div class="divider"></div>
+
+  <!-- ══════════════════════════════════════
+       ARSENAL
+       ══════════════════════════════════════ -->
+  <section id="arsenal">
+    <span class="sec-label">ARSENAL</span>
+    <span class="sec-num">03</span>
+    <div class="arsenal-content">
+      <div style="text-align:center" class="reveal">
+        <div class="section-title" data-text="THE ARSENAL" style="display:inline-block;">THE ARSENAL</div>
+      </div>
+
+      <div class="arsenal-grid">
+        <div class="skill-card reveal" style="--rgb:0,255,0;--pct:95%;transition-delay:0s">
+          <div class="skill-icon">💳</div>
+          <div class="skill-name">CARDING</div>
+          <div class="skill-desc">BIN knowledge, AVS bypass, 3DS cracking. Clean methods, live bins.</div>
+          <div class="skill-bar"><div class="skill-fill"></div></div>
+        </div>
+        <div class="skill-card reveal" style="--rgb:255,0,0;--pct:92%;transition-delay:0.1s">
+          <div class="skill-icon">🔓</div>
+          <div class="skill-name">BYPASS</div>
+          <div class="skill-desc">Payment gateway bypass, OTP interception, Zen filter evasion.</div>
+          <div class="skill-bar"><div class="skill-fill"></div></div>
+        </div>
+        <div class="skill-card reveal" style="--rgb:0,255,255;--pct:88%;transition-delay:0.2s">
+          <div class="skill-icon">🛠️</div>
+          <div class="skill-name">TOOLS</div>
+          <div class="skill-desc">Custom checkers, brute-forcers, FUD payloads. Built from scratch.</div>
+          <div class="skill-bar"><div class="skill-fill"></div></div>
+        </div>
+        <div class="skill-card reveal" style="--rgb:255,0,0;--pct:98%;transition-delay:0.3s">
+          <div class="skill-icon">🌐</div>
+          <div class="skill-name">OPSEC</div>
+          <div class="skill-desc">TOR routing, VM chains, MAC spoofing, zero-trace methodology.</div>
+          <div class="skill-bar"><div class="skill-fill"></div></div>
+        </div>
+        <div class="skill-card reveal" style="--rgb:0,255,0;--pct:85%;transition-delay:0.4s">
+          <div class="skill-icon">🐍</div>
+          <div class="skill-name">CODING</div>
+          <div class="skill-desc">Python, C, shell scripts. Automation is the way of the ghost.</div>
+          <div class="skill-bar"><div class="skill-fill"></div></div>
+        </div>
+        <div class="skill-card reveal" style="--rgb:0,255,255;--pct:87%;transition-delay:0.5s">
+          <div class="skill-icon">👻</div>
+          <div class="skill-name">SOCIAL ENG</div>
+          <div class="skill-desc">Phishing, pretexting, vishing. The human is the weakest firewall.</div>
+          <div class="skill-bar"><div class="skill-fill"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ══════════════════════════════════════
+       TIMELINE / FLEX
+       ══════════════════════════════════════ -->
+  <section id="flex">
+    <span class="sec-label">TIMELINE</span>
+    <span class="sec-num">04</span>
+    <div class="flex-content">
+      <div class="reveal" style="text-align:center">
+        <div class="section-title" data-text="HALL OF SHADOWS" style="display:inline-block;">HALL OF SHADOWS</div>
+      </div>
+
+      <div class="timeline">
+        <div class="tl-item reveal">
+          <div class="tl-date">2025</div>
+          <div class="tl-title">🔥 ZEN BYPASSER v2.0</div>
+          <div class="tl-desc">Built a custom Zen filter bypass tool — 0/65 on VirusTotal. Distributed to the S-ZEN network. FUD status maintained.</div>
+        </div>
+        <div class="tl-item reveal">
+          <div class="tl-date">2024</div>
+          <div class="tl-title">💀 GATEWAY BREACH</div>
+          <div class="tl-desc">Cracked a major payment processor's 3DS implementation. Method stayed alive for 4 months before patch.</div>
+        </div>
+        <div class="tl-item reveal">
+          <div class="tl-date">2023</div>
+          <div class="tl-title">⚡ S-ZEN NETWORK</div>
+          <div class="tl-desc">Founded the S-ZEN underground network. Private circle, encrypted comms, trusted members only. The seal was born.</div>
+        </div>
+        <div class="tl-item reveal">
+          <div class="tl-date">2022</div>
+          <div class="tl-title">🐍 FIRST TOOL RELEASE</div>
+          <div class="tl-desc">Released first checker tool. Automated what used to take hours into seconds. The craft was evolving.</div>
+        </div>
+        <div class="tl-item reveal">
+          <div class="tl-date">2021</div>
+          <div class="tl-title">🛡️ THE GHOST IS BORN</div>
+          <div class="tl-desc">First clean run without a single flag. Zero traces. The digital phantom awakened.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+  <div class="s-h-border" id="sb3"></div>
+  <div class="divider"></div>
+
+  <!-- ══════════════════════════════════════
+       RULES / CODE
+       ══════════════════════════════════════ -->
+  <section id="rules">
+    <span class="sec-label">THE CODE</span>
+    <span class="sec-num">05</span>
+    <div class="rules-content">
+      <div class="reveal">
+        <div class="section-title" data-text="THE CODE" style="display:inline-block;">THE CODE</div>
+      </div>
+      <ul class="rules-list">
+        <li class="reveal"><span class="rule-num">I</span>No snitching. Ever. The void remembers.</li>
+        <li class="reveal"><span class="rule-num">II</span>OPSEC is religion. Break it and you break yourself.</li>
+        <li class="reveal"><span class="rule-num">III</span>Never card your own country. You eat where you don't sleep.</li>
+        <li class="reveal"><span class="rule-num">IV</span>Share knowledge with the circle. Hoard it and you fall alone.</li>
+        <li class="reveal"><span class="rule-num">V</span>Respect the craft. This isn't a game — it's an art.</li>
+        <li class="reveal"><span class="rule-num">VI</span>Trust is earned in silence, not in words.</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ══════════════════════════════════════
+       STANDALONE ASSETS
+       ══════════════════════════════════════ -->
+  <section id="assets">
+    <span class="sec-label">DESIGN ASSETS</span>
+    <span class="sec-num">06</span>
+    <div class="assets-content">
+      <div class="reveal" style="text-align:center">
+        <div class="section-title" data-text="DESIGN PACK" style="display:inline-block;">DESIGN PACK</div>
+      </div>
+      <p class="assets-desc reveal" style="text-align:center; max-width:600px; margin: 0 auto 32px; font-size:13px; color:rgba(255,255,255,0.3); letter-spacing:1px; line-height:1.8;">
+        Explore the raw standalone files of the DEXIN underground design package. Built for terminal screens, promo banners, and interactive logs.
+      </p>
+      
+      <div class="assets-grid">
+        <div class="asset-card reveal" style="--rgb:0,255,0;">
+          <div class="asset-icon">🖥️</div>
+          <div class="asset-title">WEBSITE HEADER</div>
+          <div class="asset-info">1280×720 • Main Glitch Banner</div>
+          <a href="dexin-header.html" target="_blank" class="asset-btn">OPEN ASSET</a>
+        </div>
+        <div class="asset-card reveal" style="--rgb:0,255,255;">
+          <div class="asset-icon">📡</div>
+          <div class="asset-title">TELEGRAM BANNER</div>
+          <div class="asset-info">1920×550 • Promotional Banner</div>
+          <a href="section2-telegram-banner.html" target="_blank" class="asset-btn">OPEN ASSET</a>
+        </div>
+        <div class="asset-card reveal" style="--rgb:255,0,0;">
+          <div class="asset-icon">👻</div>
+          <div class="asset-title">PROFILE PICTURE</div>
+          <div class="asset-info">1024×1024 • Animated PFP Ring</div>
+          <a href="section3-profile-picture.html" target="_blank" class="asset-btn">OPEN ASSET</a>
+        </div>
+        <div class="asset-card reveal" style="--rgb:0,255,0;">
+          <div class="asset-icon">💳</div>
+          <div class="asset-title">GATEWAY CONSOLE</div>
+          <div class="asset-info">1280×720 • Carding Bypass Sim</div>
+          <a href="section4-marketplace.html" target="_blank" class="asset-btn">OPEN ASSET</a>
+        </div>
+        <div class="asset-card reveal" style="--rgb:0,255,255;">
+          <div class="asset-icon">⚡</div>
+          <div class="asset-title">ZEN BYPASSER</div>
+          <div class="asset-info">1280×720 • Tool Download Page</div>
+          <a href="section5-zen-bypasser.html" target="_blank" class="asset-btn">OPEN ASSET</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+  <div class="s-h-border" id="sb4"></div>
+  <div class="divider"></div>
+
+  <!-- ══════════════════════════════════════
+       CONNECT
+       ══════════════════════════════════════ -->
+  <section id="connect">
+    <span class="sec-label">SUMMON ME</span>
+    <span class="sec-num">07</span>
+    <div class="connect-content">
+      <img src="1000081355.jpg" alt="Seal" class="connect-arcane reveal-scale" />
+      <div class="reveal">
+        <div class="section-title" data-text="CONNECT" style="display:inline-block;">CONNECT</div>
+      </div>
+      <p class="connect-desc reveal">
+        Don't reach out unless you're serious.<br/>
+        All comms encrypted. No logs. No traces. No time wasters.
+      </p>
+
+      <div class="connect-cards reveal">
+        <a href="https://t.me/xdexIn" target="_blank" class="connect-card tg">
+          <div class="cc-icon">✈</div>
+          <div class="cc-label">PERSONAL DM</div>
+          <div class="cc-handle">@xdexIn</div>
+        </a>
+        <a href="https://t.me/onebypasser" target="_blank" class="connect-card ch">
+          <div class="cc-icon">📡</div>
+          <div class="cc-label">CHANNEL</div>
+          <div class="cc-handle">@onebypasser</div>
+        </a>
+      </div>
+
+      <div class="connect-warn reveal">⚠ DO NOT SCREENSHOT &bull; DO NOT SHARE &bull; INVITE ONLY ⚠</div>
+    </div>
+  </section>
+
+  <footer>
+    <p>DEXIN // S-ZEN // THE VOID REMEMBERS // 2021 — ∞</p>
+  </footer>
+
+  <!-- ══════════════════════════════════════════════
+       SCRIPTS
+       ══════════════════════════════════════════════ -->
+  <script>
+    // ═══════════════════════════════════════════
+    // MULTI-TRACK AUDIO ENGINE (Web Audio API)
+    // ═══════════════════════════════════════════
+    let audioCtx = null;
+    let audioPlaying = false;
+    let masterGain = null;
+    let audioNodes = [];
+    let appleTimer = null;
+    let appleIdx = 0;
+    
+    const FREQS = {
+      'F#3': 185.00, 'G#3': 196.00, 'A3': 220.00, 'A#3': 233.08, 'B3': 246.94,
+      'C4': 261.63, 'C#4': 277.18, 'D4': 293.66, 'D#4': 311.13, 'E4': 329.63, 'F4': 349.23, 'F#4': 369.99, 'G4': 392.00, 'G#4': 415.30, 'A4': 440.00, 'A#4': 466.16, 'B4': 493.88,
+      'C5': 523.25, 'C#5': 554.37, 'D5': 587.33, 'D#5': 622.25, 'E5': 659.25, 'F5': 698.46, 'F#5': 739.99, 'G5': 783.99, 'G#5': 830.61, 'A5': 880.00, 'A#5': 932.33, 'B5': 987.77,
+      'C6': 1046.50
+    };
+
+    const appleSequence = [
+      {n: 'C#5', b: 0.5}, {n: 'D5', b: 0.5}, {n: 'E5', b: 0.5}, {n: 'F#5', b: 1.5},
+      {n: 'C#5', b: 1.5}, {n: 'A4', b: 0.5}, {n: 'B4', b: 0.5}, {n: 'C#5', b: 1.5},
+      {n: 'A4', b: 1.5}, {n: 'F#4', b: 0.5}, {n: 'G#4', b: 0.5}, {n: 'E4', b: 0.5},
+      {n: 'C#4', b: 0.5}, {n: 'E4', b: 0.5}, {n: 'G#4', b: 0.5}, {n: 'F#4', b: 2.0},
+      
+      {n: 'C#5', b: 0.5}, {n: 'D5', b: 0.5}, {n: 'E5', b: 0.5}, {n: 'F#5', b: 1.5},
+      {n: 'C#5', b: 1.5}, {n: 'A4', b: 0.5}, {n: 'B4', b: 0.5}, {n: 'C#5', b: 1.0},
+      {n: 'F#5', b: 1.0}, {n: 'E5', b: 1.0}, {n: 'D5', b: 1.0}, {n: 'C#5', b: 1.0},
+      {n: 'B4', b: 1.0}, {n: 'C#5', b: 1.0}, {n: 'D5', b: 1.0}, {n: 'E5', b: 1.0},
+      
+      {n: 'C#5', b: 0.5}, {n: 'D5', b: 0.5}, {n: 'E5', b: 0.5}, {n: 'F#5', b: 1.5},
+      {n: 'C#5', b: 1.5}, {n: 'A4', b: 0.5}, {n: 'B4', b: 0.5}, {n: 'C#5', b: 1.5},
+      {n: 'A4', b: 1.5}, {n: 'F#4', b: 0.5}, {n: 'G#4', b: 0.5}, {n: 'E4', b: 0.5},
+      {n: 'C#4', b: 0.5}, {n: 'E4', b: 0.5}, {n: 'G#4', b: 0.5}, {n: 'F#4', b: 2.0},
+      
+      {n: 'F#5', b: 1.0}, {n: 'E5', b: 1.0}, {n: 'D5', b: 1.0}, {n: 'C#5', b: 1.0},
+      {n: 'B4', b: 1.0}, {n: 'A4', b: 1.0}, {n: 'G#4', b: 1.0}, {n: 'F#4', b: 1.0},
+      {n: 'C#5', b: 1.0}, {n: 'B4', b: 1.0}, {n: 'C#5', b: 1.0}, {n: 'E5', b: 1.0},
+      {n: 'F#5', b: 3.0}, {n: '', b: 1.0}
+    ];
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function stopAllAudio() {
+      if (appleTimer) {
+        clearTimeout(appleTimer);
+        appleTimer = null;
+      }
+      if (audioNodes && audioNodes.length > 0) {
+        audioNodes.forEach(node => {
+          try { node.stop(); } catch(e) {}
+        });
+        audioNodes = [];
+      }
+      if (masterGain) {
+        try { masterGain.disconnect(); } catch(e) {}
+        masterGain = null;
+      }
+      audioPlaying = false;
+      document.getElementById('ap-track').textContent = "STATE: MUTED";
+      document.getElementById('ap-mute').classList.add('active');
+      document.getElementById('ap-ambient').classList.remove('active');
+      document.getElementById('ap-apple').classList.remove('active');
+      
+      const dot = document.querySelector('.ap-dot');
+      dot.style.background = 'var(--red)';
+      dot.style.boxShadow = '0 0 6px var(--red)';
+    }
+
+    function startAmbience() {
+      stopAllAudio();
+      getAudioCtx();
+      
+      document.getElementById('ap-track').textContent = "TRACK: AMBIENCE";
+      document.getElementById('ap-mute').classList.remove('active');
+      document.getElementById('ap-ambient').classList.add('active');
+      document.getElementById('ap-apple').classList.remove('active');
+      
+      const dot = document.querySelector('.ap-dot');
+      dot.style.background = 'var(--cyan)';
+      dot.style.boxShadow = '0 0 6px var(--cyan)';
+
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = 0.35;
+      masterGain.connect(audioCtx.destination);
+
+      // ── Deep bass drone ──
+      const bass = audioCtx.createOscillator();
+      bass.type = 'sawtooth';
+      bass.frequency.value = 40;
+      const bassGain = audioCtx.createGain();
+      bassGain.gain.value = 0.12;
+      const bassFilter = audioCtx.createBiquadFilter();
+      bassFilter.type = 'lowpass';
+      bassFilter.frequency.value = 80;
+      bass.connect(bassFilter);
+      bassFilter.connect(bassGain);
+      bassGain.connect(masterGain);
+      bass.start();
+      audioNodes.push(bass);
+
+      // ── Sub bass pulse ──
+      const sub = audioCtx.createOscillator();
+      sub.type = 'sine';
+      sub.frequency.value = 30;
+      const subGain = audioCtx.createGain();
+      subGain.gain.value = 0.08;
+      const subLFO = audioCtx.createOscillator();
+      subLFO.frequency.value = 0.15;
+      const subLFOGain = audioCtx.createGain();
+      subLFOGain.gain.value = 0.06;
+      subLFO.connect(subLFOGain);
+      subLFOGain.connect(subGain.gain);
+      subLFO.start();
+      sub.connect(subGain);
+      subGain.connect(masterGain);
+      sub.start();
+      audioNodes.push(sub, subLFO);
+
+      // ── Eerie pad ──
+      [55.0, 65.4, 82.4].forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        const g = audioCtx.createGain();
+        g.gain.value = 0.03;
+        const lfo = audioCtx.createOscillator();
+        lfo.frequency.value = 0.05 + i * 0.02;
+        const lfoG = audioCtx.createGain();
+        lfoG.gain.value = 2;
+        lfo.connect(lfoG);
+        lfoG.connect(osc.detune);
+        lfo.start();
+        osc.connect(g);
+        g.connect(masterGain);
+        osc.start();
+        audioNodes.push(osc, lfo);
+      });
+
+      // ── Filtered noise (radio static) ──
+      const bufSize = audioCtx.sampleRate * 2;
+      const noiseBuffer = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+      const data = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = noiseBuffer;
+      noise.loop = true;
+      const noiseFilter = audioCtx.createBiquadFilter();
+      noiseFilter.type = 'bandpass';
+      noiseFilter.frequency.value = 800;
+      noiseFilter.Q.value = 0.5;
+      const noiseGain = audioCtx.createGain();
+      noiseGain.gain.value = 0.015;
+      
+      const noiseLFO = audioCtx.createOscillator();
+      noiseLFO.frequency.value = 0.08;
+      const noiseLFOG = audioCtx.createGain();
+      noiseLFOG.gain.value = 400;
+      noiseLFO.connect(noiseLFOG);
+      noiseLFOG.connect(noiseFilter.frequency);
+      noiseLFO.start();
+      noise.connect(noiseFilter);
+      noiseFilter.connect(noiseGain);
+      noiseGain.connect(masterGain);
+      noise.start();
+      audioNodes.push(noise, noiseLFO);
+
+      // ── Random glitch beeps ──
+      function glitchBeep() {
+        if (!audioPlaying || document.getElementById('ap-ambient').classList.contains('active') === false) return;
+        const beep = audioCtx.createOscillator();
+        beep.type = Math.random() > 0.5 ? 'square' : 'sawtooth';
+        beep.frequency.value = 200 + Math.random() * 1200;
+        const bGain = audioCtx.createGain();
+        const now = audioCtx.currentTime;
+        bGain.gain.setValueAtTime(0, now);
+        bGain.gain.linearRampToValueAtTime(0.015, now + 0.01);
+        bGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.1);
+        beep.connect(bGain);
+        bGain.connect(masterGain);
+        beep.start(now);
+        beep.stop(now + 0.12);
+        
+        setTimeout(glitchBeep, 4000 + Math.random() * 8000);
+      }
+      setTimeout(glitchBeep, 2000);
+
+      audioPlaying = true;
+    }
+
+    function startBadApple() {
+      stopAllAudio();
+      getAudioCtx();
+      
+      document.getElementById('ap-track').textContent = "TRACK: BAD APPLE";
+      document.getElementById('ap-mute').classList.remove('active');
+      document.getElementById('ap-ambient').classList.remove('active');
+      document.getElementById('ap-apple').classList.add('active');
+      
+      const dot = document.querySelector('.ap-dot');
+      dot.style.background = 'var(--green)';
+      dot.style.boxShadow = '0 0 6px var(--green)';
+      
+      audioPlaying = true;
+      
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = 0.20;
+      masterGain.connect(audioCtx.destination);
+      
+      // Delay / Echo Effect
+      const delay = audioCtx.createDelay(1.0);
+      delay.delayTime.value = 0.26;
+      const delayGain = audioCtx.createGain();
+      delayGain.gain.value = 0.35;
+      
+      delay.connect(delayGain);
+      delayGain.connect(delay);
+      delayGain.connect(masterGain);
+      
+      let nextNoteTime = audioCtx.currentTime;
+      let tempo = 138;
+      let beatDur = 60 / tempo;
+      appleIdx = 0;
+      
+      function scheduler() {
+        if (!audioPlaying || document.getElementById('ap-apple').classList.contains('active') === false) return;
+        
+        while (nextNoteTime < audioCtx.currentTime + 0.1) {
+          const step = appleSequence[appleIdx];
+          const dur = step.b * beatDur;
+          
+          if (step.n && FREQS[step.n]) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            
+            osc.type = 'square';
+            osc.frequency.value = FREQS[step.n];
+            
+            // Envelope (8-bit keyboard pluck)
+            gain.gain.setValueAtTime(0.0001, nextNoteTime);
+            gain.gain.linearRampToValueAtTime(0.08, nextNoteTime + 0.008);
+            gain.gain.exponentialRampToValueAtTime(0.0001, nextNoteTime + dur - 0.015);
+            
+            osc.connect(gain);
+            gain.connect(masterGain);
+            gain.connect(delay); // send to echo line
+            
+            osc.start(nextNoteTime);
+            osc.stop(nextNoteTime + dur);
+          }
+          
+          nextNoteTime += dur;
+          appleIdx = (appleIdx + 1) % appleSequence.length;
+        }
+        
+        appleTimer = setTimeout(scheduler, 25);
+      }
+      
+      scheduler();
+    }
+
+    // ─── CLICK TO ENTER (required for audio autoplay) ───
+    document.getElementById('click-overlay').addEventListener('click', function() {
+      this.classList.add('hidden');
+      startAmbience();
+    });
+
+    // Audio panel button handlers
+    document.getElementById('ap-mute').addEventListener('click', stopAllAudio);
+    document.getElementById('ap-ambient').addEventListener('click', startAmbience);
+    document.getElementById('ap-apple').addEventListener('click', startBadApple);
+
+    // ─── LOADER ───
+    window.addEventListener('load', () => {
+      setTimeout(() => document.getElementById('loader').classList.add('hidden'), 2200);
+    });
+
+    // ─── S COLUMN ───
+    const sCol = document.getElementById('s-col');
+    const durs=[2.8,3.5,4.1,2.4,5,3.1,2.6,4.5,3.8,2.9,3.3];
+    const dels=[0,.4,.9,1.5,.2,2.1,.7,1.1,.05,1.8,.6];
+    for(let i=0;i<11;i++){
+      const s=document.createElement('span');
+      s.classList.add('s-l');
+      s.textContent='S';
+      s.style.setProperty('--d',durs[i]+'s');
+      s.style.setProperty('--dl',dels[i]+'s');
+      sCol.appendChild(s);
+    }
+
+    // ─── S BORDERS ───
+    function mkSB(id,n){
+      const el=document.getElementById(id);
+      const d2=[2.5,3.1,2.8,3.5,2.3,4,3.3,2.6,3.8,2.9,3.6,2.4,3.2,4.2,2.7];
+      const d3=[0,.2,.5,.8,.1,1.2,.4,.7,1,.3,.6,.9,1.1,.15,.35];
+      for(let i=0;i<n;i++){
+        const sp=document.createElement('span');
+        sp.textContent='S';
+        sp.style.setProperty('--d',d2[i%d2.length]+'s');
+        sp.style.setProperty('--dl',d3[i%d3.length]+'s');
+        el.appendChild(sp);
+      }
+    }
+    mkSB('sb1',50);mkSB('sb2',50);mkSB('sb3',50);mkSB('sb4',50);
+
+    // ─── MATRIX RAIN ───
+    const mc=document.getElementById('matrix-bg');
+    const mx=mc.getContext('2d');
+    mc.width=innerWidth;mc.height=innerHeight;
+    addEventListener('resize',()=>{mc.width=innerWidth;mc.height=innerHeight;});
+    const chars='アイウエオカキクケコサシスセソ0123456789ABCDEF<>{}[]|$';
+    const fs=14,cols=Math.floor(mc.width/fs);
+    const drops=Array(cols).fill(0).map(()=>Math.random()*-50);
+    function drawM(){
+      mx.fillStyle='rgba(0,0,0,0.05)';
+      mx.fillRect(0,0,mc.width,mc.height);
+      mx.font=fs+'px Share Tech Mono';
+      for(let i=0;i<drops.length;i++){
+        mx.fillStyle=Math.random()>.93?'#fff':'#00ff00';
+        mx.fillText(chars[Math.floor(Math.random()*chars.length)],i*fs,drops[i]*fs);
+        if(drops[i]*fs>mc.height&&Math.random()>.975)drops[i]=0;
+        drops[i]+=Math.random()*.4+.15;
+      }
+    }
+    setInterval(drawM,50);
+
+    // ─── PARTICLE SYSTEM ───
+    const pc=document.getElementById('particles');
+    const px=pc.getContext('2d');
+    pc.width=innerWidth;pc.height=innerHeight;
+    addEventListener('resize',()=>{pc.width=innerWidth;pc.height=innerHeight;});
+
+    class Particle{
+      constructor(){this.reset();}
+      reset(){
+        this.x=Math.random()*pc.width;
+        this.y=Math.random()*pc.height;
+        this.vx=(Math.random()-.5)*.3;
+        this.vy=(Math.random()-.5)*.3;
+        this.size=Math.random()*1.5+.5;
+        this.alpha=Math.random()*.15+.02;
+        this.color=Math.random()>.7?'0,255,0':'255,0,0';
+      }
+      update(){
+        this.x+=this.vx;this.y+=this.vy;
+        if(this.x<0||this.x>pc.width||this.y<0||this.y>pc.height)this.reset();
+      }
+      draw(){
+        px.beginPath();
+        px.arc(this.x,this.y,this.size,0,Math.PI*2);
+        px.fillStyle=`rgba(${this.color},${this.alpha})`;
+        px.fill();
+      }
+    }
+
+    const particles=Array.from({length:80},()=>new Particle());
+    function animP(){
+      px.clearRect(0,0,pc.width,pc.height);
+      particles.forEach(p=>{p.update();p.draw();});
+      requestAnimationFrame(animP);
+    }
+    animP();
+
+    // ─── CURSOR GLOW ───
+    const cg=document.getElementById('cursor-glow');
+    document.addEventListener('mousemove',e=>{
+      cg.style.left=e.clientX+'px';
+      cg.style.top=e.clientY+'px';
+    });
+
+    // ─── AUDIO VIZ BARS ───
+    const vb=document.getElementById('viz-bar');
+    for(let i=0;i<60;i++){
+      const d=document.createElement('div');
+      d.classList.add('viz-line');
+      d.style.setProperty('--vd',(Math.random()*2+0.8)+'s');
+      d.style.setProperty('--vdl',(Math.random()*2)+'s');
+      d.style.setProperty('--vh1',Math.floor(Math.random()*4+2)+'px');
+      d.style.setProperty('--vh2',Math.floor(Math.random()*18+5)+'px');
+      vb.appendChild(d);
+    }
+
+    // ─── NAV HIDE ON SCROLL ───
+    let lastS=0;
+    addEventListener('scroll',()=>{
+      const st=scrollY;
+      document.getElementById('nav').style.transform=st>lastS&&st>80?'translateY(-100%)':'translateY(0)';
+      lastS=st;
+    });
+
+    // ─── SCROLL REVEAL (Intersection Observer) ───
+    const obs=new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{
+        if(e.isIntersecting){
+          e.target.classList.add('visible');
+        }
+      });
+    },{threshold:0.15,rootMargin:'0px 0px -40px 0px'});
+
+    document.querySelectorAll('.reveal,.reveal-left,.reveal-right,.reveal-scale,.skill-card,.asset-card').forEach(el=>obs.observe(el));
+
+    // ─── ANIMATED COUNTER ───
+    function animateCounters(){
+      document.querySelectorAll('[data-count]').forEach(el=>{
+        const target=parseInt(el.dataset.count);
+        const start=0;
+        const dur=1500;
+        const startT=performance.now();
+        function step(now){
+          const prog=Math.min((now-startT)/dur,1);
+          el.textContent=Math.floor(start+(target-start)*prog)+(target===3?'+':'');
+          if(prog<1)requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      });
+    }
+
+    const counterObs=new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{
+        if(e.isIntersecting){animateCounters();counterObs.disconnect();}
+      });
+    },{threshold:0.5});
+    const statSection=document.querySelector('.stat-row');
+    if(statSection)counterObs.observe(statSection);
+  </script>
+</body>
+</html>

@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DEXIN — S-ZEN GATEWAY CONSOLE</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@700;900&display=swap');
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body {
+      width: 100%; height: 100%;
+      background: #000;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+
+    .console-page {
+      position: relative;
+      width: 1280px; height: 720px;
+      background: #000000;
+      overflow: hidden;
+      display: flex; flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Share Tech Mono', monospace;
+    }
+
+    /* ─── GRID ─── */
+    .grid {
+      position: absolute; inset: 0; z-index: 0;
+      background-image:
+        linear-gradient(rgba(0,255,0,0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,255,0,0.02) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    /* ─── WATERMARK S LETTERS ─── */
+    .watermark {
+      position: absolute; inset: 0; z-index: 1;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 120px;
+      color: rgba(0,255,0,0.025);
+      letter-spacing: 80px;
+      line-height: 1.2;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    /* ─── NOISE ─── */
+    .noise {
+      position: absolute; inset: 0; z-index: 2;
+      opacity: 0.08;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 128px 128px;
+      pointer-events: none;
+    }
+
+    .scanlines {
+      position: absolute; inset: 0; z-index: 2;
+      background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,255,0,0.008) 3px, rgba(0,255,0,0.008) 4px);
+      pointer-events: none;
+    }
+
+    .vignette {
+      position: absolute; inset: 0; z-index: 3;
+      background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.85) 100%);
+      pointer-events: none;
+    }
+
+    /* ─── S BORDERS (TOP & BOTTOM) ─── */
+    .s-border {
+      position: absolute;
+      left: 0; right: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 22px;
+      font-weight: 700;
+      color: #00ff00;
+      text-shadow: 0 0 4px #00ff00, 0 0 10px #00ff00, 0 0 24px rgba(0,255,0,0.4);
+      padding: 8px 0;
+      overflow: hidden;
+    }
+
+    .s-border.top { top: 0; border-bottom: 1px solid rgba(0,255,0,0.15); }
+    .s-border.bottom { bottom: 0; border-top: 1px solid rgba(0,255,0,0.15); }
+
+    .s-border span {
+      animation: sBorderFlick var(--d, 3s) infinite;
+      animation-delay: var(--dl, 0s);
+    }
+
+    @keyframes sBorderFlick {
+      0%,8%,100% { opacity: 1; }
+      2% { opacity: 0.05; }
+      4% { opacity: 1; }
+      50% { opacity: 0.8; }
+      51% { opacity: 0.2; }
+      52% { opacity: 1; }
+    }
+
+    /* ─── HEADER TEXT ─── */
+    .header-text {
+      position: relative;
+      z-index: 20;
+      margin-bottom: 24px;
+      text-align: center;
+    }
+
+    .market-title {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: 48px;
+      color: #00ff00;
+      letter-spacing: 8px;
+      text-shadow: 0 0 10px #00ff00, 0 0 30px rgba(0,255,0,0.5), 0 0 60px rgba(0,255,0,0.2);
+      animation: titleGlitch 5s infinite;
+      position: relative;
+    }
+
+    .market-title::before {
+      content: "S-ZEN CARDING CONSOLE";
+      position: absolute; top: 0; left: 0;
+      color: #ff0000;
+      text-shadow: 0 0 10px #ff0000;
+      z-index: -1;
+      clip-path: polygon(0 0, 100% 0, 100% 30%, 0 30%);
+      animation: titleGlitchRed 5s infinite;
+    }
+
+    @keyframes titleGlitch {
+      0%,92%,100% { transform: translate(0); }
+      93% { transform: translate(-3px, 2px); }
+      94% { transform: translate(3px, -1px); }
+      95% { transform: translate(0); }
+    }
+
+    @keyframes titleGlitchRed {
+      0%,92%,100% { transform: translate(0); }
+      93% { transform: translate(5px, -3px); }
+      94% { transform: translate(-5px, 3px); }
+      95% { transform: translate(0); }
+    }
+
+    .market-subtitle {
+      font-size: 12px;
+      letter-spacing: 5px;
+      color: rgba(0,255,0,0.45);
+      margin-top: 6px;
+    }
+
+    /* ─── CONSOLE INTERFACE LAYOUT ─── */
+    .console-layout {
+      position: relative;
+      z-index: 20;
+      display: flex;
+      width: 1000px;
+      height: 400px;
+      gap: 32px;
+      margin-bottom: 24px;
+    }
+
+    /* ─── LEFT COLUMN: CONTROLS ─── */
+    .control-panel {
+      width: 440px;
+      background: rgba(8,8,8,0.9);
+      border: 1px solid rgba(0,255,0,0.15);
+      box-shadow: 0 0 20px rgba(0,255,0,0.05);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      justify-content: space-between;
+    }
+
+    .panel-header {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700;
+      font-size: 16px;
+      color: #00ffff;
+      text-shadow: 0 0 6px rgba(0,255,255,0.4);
+      letter-spacing: 3px;
+      border-bottom: 1px solid rgba(0,255,255,0.15);
+      padding-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .control-label {
+      font-size: 11px;
+      color: rgba(0,255,0,0.6);
+      letter-spacing: 1.5px;
+    }
+
+    .control-select, .control-input {
+      background: rgba(0,0,0,0.85);
+      border: 1px solid rgba(0,255,0,0.25);
+      padding: 10px 12px;
+      color: #00ff00;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 14px;
+      letter-spacing: 1px;
+      width: 100%;
+      outline: none;
+      transition: all 0.3s;
+    }
+
+    .control-select:focus, .control-input:focus {
+      border-color: #00ffff;
+      box-shadow: 0 0 8px rgba(0,255,255,0.2);
+    }
+
+    .control-select option {
+      background: #000;
+      color: #00ff00;
+    }
+
+    /* ─── TRIGGER BUTTON ─── */
+    .action-btn {
+      padding: 14px 0;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      color: #000;
+      background: #00ff00;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 0 15px rgba(0,255,0,0.3);
+      transition: all 0.3s;
+      text-align: center;
+    }
+
+    .action-btn:hover {
+      background: #00ffff;
+      box-shadow: 0 0 25px rgba(0,255,255,0.5);
+    }
+
+    .action-btn:active {
+      transform: scale(0.98);
+    }
+
+    .action-btn.disabled {
+      background: rgba(0,255,0,0.15);
+      color: rgba(0,255,0,0.3);
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    /* ─── RIGHT COLUMN: MONITOR ─── */
+    .terminal-monitor {
+      flex: 1;
+      background: rgba(0,8,0,0.9);
+      border: 1px solid rgba(0,255,0,0.2);
+      box-shadow: inset 0 0 15px rgba(0,255,0,0.1);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-radius: 4px;
+    }
+
+    .term-titlebar {
+      background: rgba(0,255,0,0.08);
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border-bottom: 1px solid rgba(0,255,0,0.15);
+    }
+
+    .term-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+    }
+    .term-dot.r { background: #ff0000; box-shadow: 0 0 4px #ff0000; }
+    .term-dot.y { background: #ffff00; opacity: 0.6; }
+    .term-dot.g { background: #00ff00; box-shadow: 0 0 4px #00ff00; }
+
+    .term-caption {
+      font-size: 11px;
+      color: rgba(0,255,0,0.4);
+      letter-spacing: 2px;
+      margin-left: 8px;
+      flex: 1;
+    }
+
+    .term-sound-toggle {
+      font-size: 10px;
+      color: rgba(0,255,255,0.5);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      border: 1px solid rgba(0,255,255,0.2);
+      padding: 2px 8px;
+      transition: all 0.3s;
+    }
+    .term-sound-toggle:hover {
+      border-color: #00ffff;
+      color: #00ffff;
+      text-shadow: 0 0 4px rgba(0,255,255,0.3);
+    }
+
+    .term-output {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      font-size: 12px;
+      line-height: 1.8;
+      color: rgba(0,255,0,0.7);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .log-line {
+      display: flex;
+      gap: 8px;
+    }
+    .log-line.cyan { color: #00ffff; }
+    .log-line.red { color: #ff0000; }
+    .log-line.green { color: #00ff00; text-shadow: 0 0 4px rgba(0,255,0,0.3); }
+    .log-line.white { color: #ffffff; }
+
+    .term-cursor {
+      display: inline-block;
+      width: 7px; height: 13px;
+      background: #00ff00;
+      animation: termBlink 0.8s step-end infinite;
+      vertical-align: middle;
+    }
+
+    @keyframes termBlink { 50% { opacity: 0; } }
+
+    /* ─── STATS BAR ─── */
+    .stats {
+      position: relative;
+      z-index: 20;
+      display: flex;
+      gap: 48px;
+      margin-bottom: 24px;
+      font-size: 14px;
+      color: rgba(0,255,0,0.6);
+      letter-spacing: 2px;
+    }
+
+    .stats span {
+      text-shadow: 0 0 4px rgba(0,255,0,0.3);
+    }
+
+    /* ─── TELEGRAM BUTTON ─── */
+    .tg-btn {
+      position: relative;
+      z-index: 20;
+      display: inline-block;
+      padding: 14px 40px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 16px;
+      letter-spacing: 4px;
+      color: #000;
+      background: #00ff00;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      box-shadow: 0 0 20px rgba(0,255,0,0.4), 0 0 60px rgba(0,255,0,0.1);
+      animation: btnGlow 2s infinite;
+      transition: all 0.2s;
+    }
+
+    .tg-btn:hover {
+      background: #00ffff;
+      box-shadow: 0 0 30px rgba(0,255,255,0.5);
+      color: #000;
+    }
+
+    @keyframes btnGlow {
+      0%,100% { box-shadow: 0 0 20px rgba(0,255,0,0.4), 0 0 60px rgba(0,255,0,0.1); }
+      50% { box-shadow: 0 0 30px rgba(0,255,0,0.6), 0 0 80px rgba(0,255,0,0.2); }
+    }
+
+    /* ─── CORNER MARKS ─── */
+    .cm { position: absolute; z-index: 25; width: 28px; height: 28px; }
+    .cm::before, .cm::after { content:''; position:absolute; background:#00ff00; box-shadow: 0 0 4px #00ff00; }
+    .cm::before { width:100%; height:2px; top:0; left:0; }
+    .cm::after  { width:2px; height:100%; top:0; left:0; }
+    .cm.tl { top:40px; left:14px; }
+    .cm.tr { top:40px; right:14px; transform:scaleX(-1); }
+    .cm.bl { bottom:40px; left:14px; transform:scaleY(-1); }
+    .cm.br { bottom:40px; right:14px; transform:scale(-1); }
+  </style>
+</head>
+<body>
+  <div class="console-page">
+    <div class="grid"></div>
+    <div class="noise"></div>
+    <div class="scanlines"></div>
+    <div class="vignette"></div>
+
+    <!-- Watermark -->
+    <div class="watermark" id="watermark"></div>
+
+    <!-- S Borders -->
+    <div class="s-border top" id="s-top"></div>
+    <div class="s-border bottom" id="s-bottom"></div>
+
+    <!-- Corner marks -->
+    <div class="cm tl"></div><div class="cm tr"></div>
+    <div class="cm bl"></div><div class="cm br"></div>
+
+    <!-- Header -->
+    <div class="header-text">
+      <div class="market-title">S-ZEN GATEWAY CONSOLE</div>
+      <div class="market-subtitle">[ INTERACTIVE GATEWAY BYPASS SIMULATOR ]</div>
+    </div>
+
+    <!-- Interactive Console Layout -->
+    <div class="console-layout">
+      
+      <!-- Controls Panel (Left) -->
+      <div class="control-panel">
+        <div class="panel-header">
+          <span>📡 CONTROLS</span>
+        </div>
+
+        <div class="control-group">
+          <label class="control-label" for="gateway-select">TARGET PAYMENT GATEWAY</label>
+          <select id="gateway-select" class="control-select">
+            <option value="Stripe">Stripe API (v3)</option>
+            <option value="Braintree">Braintree Sandbox</option>
+            <option value="Adyen">Adyen Checkout</option>
+            <option value="Shopify">Shopify Payments</option>
+            <option value="Zen">Zen Filter Gate</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label class="control-label" for="bin-input">CARD BIN (6 DIGITS)</label>
+          <input type="text" id="bin-input" class="control-input" placeholder="411111" maxlength="6" value="549111" />
+        </div>
+
+        <div class="control-group">
+          <label class="control-label" for="vector-select">ATTACK VECTOR</label>
+          <select id="vector-select" class="control-select">
+            <option value="3DS">3D-Secure v2.2 Interception</option>
+            <option value="AVS">AVS Address Verification Spoofing</option>
+            <option value="OTP">OTP Verification Bypass Code</option>
+            <option value="ZeroAuth">Zero-Auth Pre-auth Charge</option>
+          </select>
+        </div>
+
+        <button id="run-btn" class="action-btn">⚡ INITIALIZE BYPASS RUN ⚡</button>
+      </div>
+
+      <!-- Terminal Monitor (Right) -->
+      <div class="terminal-monitor">
+        <div class="term-titlebar">
+          <div class="term-dot r"></div>
+          <div class="term-dot y"></div>
+          <div class="term-dot g"></div>
+          <span class="term-caption">s-zen_monitor.sh — LOGS</span>
+          <div class="term-sound-toggle" id="sound-toggle">🔊 SOUND: ON</div>
+        </div>
+        <div class="term-output" id="term-output">
+          <div class="log-line">SYSTEM ONLINE. READY FOR TARGET INITIALIZATION...</div>
+          <div class="log-line"><span class="term-cursor"></span></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Stats -->
+    <div class="stats">
+      <span>🎯 142.8K BYPASSES SIMULATED</span>
+      <span>⭐ 94.6% SUCCESS RATE</span>
+      <span>🔒 OPSEC ROUTING: ACTIVE (TOR)</span>
+    </div>
+
+    <!-- Telegram Button -->
+    <a href="https://t.me/onebypasser" target="_blank" class="tg-btn">🔗 JOIN @onebypasser FOR REAL BYPASSES</a>
+  </div>
+
+  <script>
+    // S Borders Builder
+    function buildSBorder(container, count) {
+      const durs = [2.5,3.1,2.8,3.5,2.3,4.0,3.3,2.6,3.8,2.9,3.6,2.4,3.2,4.2,2.7,3.0,3.4,2.2,3.9,2.1,
+                    2.5,3.1,2.8,3.5,2.3,4.0,3.3,2.6,3.8,2.9,3.6,2.4,3.2,4.2,2.7];
+      const dels = [0,0.2,0.5,0.8,0.1,1.2,0.4,0.7,1.0,0.3,0.6,0.9,1.1,0.15,0.35,
+                    0,0.2,0.5,0.8,0.1,1.2,0.4,0.7,1.0,0.3,0.6,0.9,1.1,0.15,0.35];
+      for (let i = 0; i < count; i++) {
+        const s = document.createElement('span');
+        s.textContent = 'S';
+        s.style.setProperty('--d', durs[i % durs.length] + 's');
+        s.style.setProperty('--dl', dels[i % dels.length] + 's');
+        container.appendChild(s);
+      }
+    }
+    buildSBorder(document.getElementById('s-top'), 32);
+    buildSBorder(document.getElementById('s-bottom'), 32);
+
+    // Watermark
+    const wm = document.getElementById('watermark');
+    let wmText = '';
+    for (let i = 0; i < 40; i++) wmText += 'S ';
+    wm.textContent = wmText;
+
+    // Web Audio Synthesizer for Retro Sound Effects
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    const soundToggle = document.getElementById('sound-toggle');
+    soundToggle.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      soundToggle.textContent = `🔊 SOUND: ${soundEnabled ? 'ON' : 'OFF'}`;
+      soundToggle.style.color = soundEnabled ? '#00ffff' : '#ff0000';
+      soundToggle.style.borderColor = soundEnabled ? 'rgba(0,255,255,0.2)' : 'rgba(255,0,0,0.2)';
+    });
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    // Play retro beep sound
+    function playBeep(freq, type, dur, gainVal) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        const osc = ctx.createOscillator();
+        const gainNode = ctx.createGain();
+
+        osc.type = type || 'sine';
+        osc.frequency.value = freq || 800;
+
+        gainNode.gain.setValueAtTime(gainVal || 0.1, ctx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
+
+        osc.connect(gainNode);
+        gainNode.connect(ctx.destination);
+
+        osc.start();
+        osc.stop(ctx.currentTime + dur);
+      } catch (e) {
+        console.error("Audio error", e);
+      }
+    }
+
+    // Play bypass sweep sound
+    function playSweepSound() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        const osc = ctx.createOscillator();
+        const gainNode = ctx.createGain();
+
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(150, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(1200, ctx.currentTime + 1.5);
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 400;
+        filter.frequency.exponentialRampToValueAtTime(1000, ctx.currentTime + 1.5);
+
+        gainNode.gain.setValueAtTime(0.06, ctx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 1.6);
+
+        osc.connect(filter);
+        filter.connect(gainNode);
+        gainNode.connect(ctx.destination);
+
+        osc.start();
+        osc.stop(ctx.currentTime + 1.6);
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    // Interactive carding bypass simulation logic
+    const runBtn = document.getElementById('run-btn');
+    const termOutput = document.getElementById('term-output');
+    const binInput = document.getElementById('bin-input');
+    const gatewaySelect = document.getElementById('gateway-select');
+    const vectorSelect = document.getElementById('vector-select');
+
+    let running = false;
+
+    function addLogLine(text, cssClass) {
+      const cursor = termOutput.querySelector('.term-cursor');
+      if (cursor) {
+        cursor.parentElement.remove(); // Remove line containing cursor
+      }
+
+      const line = document.createElement('div');
+      line.className = 'log-line' + (cssClass ? ' ' + cssClass : '');
+      line.innerHTML = `<span>[+]</span> <span>${text}</span>`;
+      termOutput.appendChild(line);
+
+      // Re-add cursor
+      const cursorLine = document.createElement('div');
+      cursorLine.className = 'log-line';
+      cursorLine.innerHTML = `<span class="term-cursor"></span>`;
+      termOutput.appendChild(cursorLine);
+
+      // Scroll to bottom
+      termOutput.scrollTop = termOutput.scrollHeight;
+    }
+
+    function runBypassSimulation() {
+      if (running) return;
+      running = true;
+      runBtn.classList.add('disabled');
+      runBtn.textContent = '⚡ RUNNING BYPASS... ⚡';
+
+      const gateway = gatewaySelect.value;
+      const bin = binInput.value.trim() || '549111';
+      const vector = vectorSelect.value;
+
+      // Clear terminal
+      termOutput.innerHTML = '';
+      addLogLine(`INITIALIZING GATEWAY BYPASS SEQUENCE: GATEWAY=${gateway.toUpperCase()} BIN=${bin} VECTOR=${vector}`, 'white');
+      playBeep(300, 'square', 0.1, 0.05);
+
+      const steps = [
+        { text: 'Establishing secure routing tunnel via TOR...', delay: 600, sound: { f: 800, t: 'sine', d: 0.05 } },
+        { text: 'Spoofing WebGL and canvas device fingerprinting...', delay: 500, sound: { f: 900, t: 'sine', d: 0.05 } },
+        { text: `Querying internal S-ZEN BIN db for issuer details...`, delay: 700, sound: { f: 600, t: 'square', d: 0.1 } },
+        { text: `[INFO] BIN: ${bin} | BRAND: VISA | LEVEL: INFINITE | COUNTRY: US | CARD-TYPE: CREDIT`, delay: 200, class: 'cyan' },
+        { text: `Attempting address verification spoofing to bypass AVS filters...`, delay: 800, sound: { f: 1000, t: 'sine', d: 0.08 } },
+        { text: `AVS address verify check overridden successfully. (HTTP 200: OK)`, delay: 400, class: 'green' },
+        { text: `Injecting 3D-Secure v2.2 override token...`, delay: 900, customSound: 'sweep' },
+        { text: `Intercepting gateway authentication callback...`, delay: 800, sound: { f: 750, t: 'sawtooth', d: 0.15 } },
+        { text: `[ALERT] OTP challenge triggered. Bypassing OTP validation layer...`, delay: 1000, class: 'cyan' },
+        { text: `OTP bypass token accepted. Generating authorization transaction...`, delay: 800, sound: { f: 1100, t: 'sine', d: 0.05 } },
+        { text: `[SUCCESS] Transaction processed successfully!`, delay: 600, class: 'green', sound: { f: 1500, t: 'sine', d: 0.25, g: 0.12 } },
+        { text: `[RESULT] CHARGE APPROVED // Auth Code: ${Math.floor(100000 + Math.random() * 900000)} // Amount: $${(10 + Math.random() * 490).toFixed(2)}`, delay: 100, class: 'white' }
+      ];
+
+      let currentStep = 0;
+
+      function executeNextStep() {
+        if (currentStep >= steps.length) {
+          running = false;
+          runBtn.classList.remove('disabled');
+          runBtn.textContent = '⚡ INITIALIZE BYPASS RUN ⚡';
+          // Play final victory chime
+          playBeep(880, 'sine', 0.1, 0.08);
+          setTimeout(() => playBeep(1320, 'sine', 0.2, 0.08), 80);
+          return;
+        }
+
+        const step = steps[currentStep];
+        setTimeout(() => {
+          // Play step audio
+          if (step.sound) {
+            playBeep(step.sound.f, step.sound.t, step.sound.d, step.sound.g || 0.05);
+          } else if (step.customSound === 'sweep') {
+            playSweepSound();
+          }
+
+          addLogLine(step.text, step.class);
+          currentStep++;
+          executeNextStep();
+        }, step.delay);
+      }
+
+      executeNextStep();
+    }
+
+    runBtn.addEventListener('click', runBypassSimulation);
+
+    // Limit input to digits only
+    binInput.addEventListener('input', () => {
+      binInput.value = binInput.value.replace(/\D/g, '');
+    });
+  </script>
+</body>
+</html>

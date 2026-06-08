@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DEXIN — Profile Picture</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@700;900&display=swap');
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body {
+      width: 100%; height: 100%;
+      background: #000;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+
+    .dp {
+      position: relative;
+      width: 1024px; height: 1024px;
+      background: #000000;
+      overflow: hidden;
+    }
+
+    /* ─── RED CENTER GLOW ─── */
+    .red-glow {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 600px; height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,0,0,0.15) 0%, rgba(255,0,0,0.05) 40%, transparent 70%);
+      z-index: 1;
+      animation: glowPulse 4s ease-in-out infinite;
+    }
+
+    @keyframes glowPulse {
+      0%, 100% { opacity: 1; transform: translate(-50%,-50%) scale(1); }
+      50% { opacity: 0.6; transform: translate(-50%,-50%) scale(1.1); }
+    }
+
+    /* ─── NOISE ─── */
+    .noise {
+      position: absolute; inset: 0; z-index: 2;
+      opacity: 0.10;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 256px 256px;
+      pointer-events: none;
+    }
+
+    /* ─── GRID ─── */
+    .grid {
+      position: absolute; inset: 0; z-index: 2;
+      background-image:
+        linear-gradient(rgba(0,255,0,0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,255,0,0.02) 1px, transparent 1px);
+      background-size: 32px 32px;
+      pointer-events: none;
+    }
+
+    /* ─── S LETTERS IN SHIELD/RING PATTERN ─── */
+    .s-ring {
+      position: absolute;
+      top: 50%; left: 50%;
+      width: 820px; height: 820px;
+      transform: translate(-50%, -50%);
+      z-index: 5;
+    }
+
+    .s-ring-letter {
+      position: absolute;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 42px;
+      font-weight: 700;
+      color: #00ff00;
+      text-shadow: 0 0 4px #00ff00, 0 0 12px #00ff00, 0 0 28px rgba(0,255,0,0.5);
+      transform-origin: center center;
+      animation: ringFlicker var(--d, 3s) infinite;
+      animation-delay: var(--dl, 0s);
+    }
+
+    @keyframes ringFlicker {
+      0%,8%,100% { opacity: 1; }
+      2% { opacity: 0.05; }
+      4% { opacity: 1; }
+      6% { opacity: 0.1; }
+      50% { opacity: 0.85; }
+      51% { opacity: 0.3; }
+      52% { opacity: 1; }
+    }
+
+    /* ─── OUTER RING ─── */
+    .outer-ring {
+      position: absolute;
+      top: 50%; left: 50%;
+      width: 780px; height: 780px;
+      transform: translate(-50%, -50%);
+      border: 1px solid rgba(0,255,0,0.1);
+      border-radius: 50%;
+      z-index: 3;
+      box-shadow: 0 0 20px rgba(0,255,0,0.05), inset 0 0 20px rgba(0,255,0,0.02);
+    }
+
+    .inner-ring {
+      position: absolute;
+      top: 50%; left: 50%;
+      width: 500px; height: 500px;
+      transform: translate(-50%, -50%);
+      border: 1px solid rgba(255,0,0,0.08);
+      border-radius: 50%;
+      z-index: 3;
+    }
+
+    /* ─── CENTER D ─── */
+    .center-d {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -55%);
+      z-index: 10;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: 320px;
+      color: #ff0000;
+      line-height: 1;
+      text-shadow: 0 0 15px #ff0000, 0 0 50px rgba(255,0,0,0.5), 0 0 100px rgba(255,0,0,0.2);
+      animation: glitchD 4s infinite;
+    }
+
+    /* chromatic aberration */
+    .center-d::before {
+      content: 'D';
+      position: absolute; top: 0; left: 0;
+      color: #00ffff;
+      text-shadow: 0 0 30px rgba(0,255,255,0.4);
+      z-index: -1;
+      clip-path: polygon(0 0, 100% 0, 100% 35%, 0 35%);
+      animation: chromaCyanD 4s infinite;
+    }
+
+    .center-d::after {
+      content: 'D';
+      position: absolute; top: 0; left: 0;
+      color: #ff0000;
+      text-shadow: 0 0 20px rgba(255,0,0,0.6);
+      z-index: -1;
+      clip-path: polygon(0 65%, 100% 65%, 100% 100%, 0 100%);
+      animation: chromaRedD 4s infinite;
+    }
+
+    @keyframes glitchD {
+      0%,90%,100% { transform: translate(-50%,-55%); }
+      91% { transform: translate(-52%,-53%); filter: brightness(1.5); }
+      92% { transform: translate(-48%,-57%); }
+      93% { transform: translate(-51%,-54%); filter: none; }
+      94% { transform: translate(-50%,-55%); }
+    }
+
+    @keyframes chromaCyanD {
+      0%,90%,100% { transform: translate(0); opacity: 0.6; }
+      91% { transform: translate(8px, -5px); opacity: 1; }
+      92% { transform: translate(-8px, 5px); }
+      93% { transform: translate(0); opacity: 0.3; }
+      94% { transform: translate(0); opacity: 0.6; }
+    }
+
+    @keyframes chromaRedD {
+      0%,90%,100% { transform: translate(0); opacity: 0.5; }
+      91% { transform: translate(-6px, 4px); opacity: 1; }
+      92% { transform: translate(6px, -4px); }
+      93% { transform: translate(0); opacity: 0.2; }
+      94% { transform: translate(0); opacity: 0.5; }
+    }
+
+    /* ─── DEXIN SMALL TEXT ─── */
+    .dexin-small {
+      position: absolute;
+      top: 63%; left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 28px;
+      letter-spacing: 16px;
+      color: #00ff00;
+      text-shadow: 0 0 6px #00ff00, 0 0 18px rgba(0,255,0,0.4);
+      animation: smallFlicker 5s infinite;
+    }
+
+    @keyframes smallFlicker {
+      0%,100% { opacity: 1; }
+      50% { opacity: 0.7; }
+      72% { opacity: 0.3; }
+      74% { opacity: 1; }
+    }
+
+    /* ─── EDGE GLITCH BARS ─── */
+    .edge-bar {
+      position: absolute;
+      z-index: 15;
+      background: #ff0000;
+      opacity: 0;
+      animation: edgeGlitch 6s infinite;
+    }
+
+    .edge-bar.top { top: 0; left: 0; right: 0; height: 3px; animation-delay: 0s; }
+    .edge-bar.bottom { bottom: 0; left: 0; right: 0; height: 3px; animation-delay: 1.5s; }
+    .edge-bar.left { top: 0; bottom: 0; left: 0; width: 3px; animation-delay: 3s; }
+    .edge-bar.right { top: 0; bottom: 0; right: 0; width: 3px; animation-delay: 4.5s; }
+
+    @keyframes edgeGlitch {
+      0%,93%,100% { opacity: 0; }
+      94% { opacity: 0.8; background: #ff0000; }
+      95% { opacity: 0; }
+      96% { opacity: 0.6; background: #00ffff; }
+      97% { opacity: 0; }
+    }
+
+    /* ─── CROSS HAIRS ─── */
+    .crosshair-h, .crosshair-v {
+      position: absolute;
+      z-index: 4;
+      background: rgba(255,0,0,0.06);
+    }
+
+    .crosshair-h {
+      top: 50%; left: 0; right: 0; height: 1px;
+      transform: translateY(-50%);
+    }
+
+    .crosshair-v {
+      left: 50%; top: 0; bottom: 0; width: 1px;
+      transform: translateX(-50%);
+    }
+  </style>
+</head>
+<body>
+  <div class="dp">
+    <div class="red-glow"></div>
+    <div class="noise"></div>
+    <div class="grid"></div>
+    <div class="outer-ring"></div>
+    <div class="inner-ring"></div>
+    <div class="crosshair-h"></div>
+    <div class="crosshair-v"></div>
+
+    <div class="s-ring" id="s-ring"></div>
+
+    <div class="center-d">D</div>
+    <div class="dexin-small">DEXIN</div>
+
+    <div class="edge-bar top"></div>
+    <div class="edge-bar bottom"></div>
+    <div class="edge-bar left"></div>
+    <div class="edge-bar right"></div>
+  </div>
+
+  <script>
+    // Place 11 S letters in a circle
+    const ring = document.getElementById('s-ring');
+    const count = 11;
+    const radius = 370; // px from center
+    const durs = [2.5,3.2,4.1,2.8,3.9,2.1,3.6,4.5,2.4,3.0,3.8];
+    const dels = [0,0.3,0.7,1.2,0.1,1.8,0.5,0.9,1.5,0.2,1.0];
+
+    for (let i = 0; i < count; i++) {
+      const angle = (i / count) * Math.PI * 2 - Math.PI / 2; // start from top
+      const x = 410 + radius * Math.cos(angle) - 15; // center=410 (half of 820)
+      const y = 410 + radius * Math.sin(angle) - 20;
+
+      const span = document.createElement('span');
+      span.classList.add('s-ring-letter');
+      span.textContent = 'S';
+      span.style.left = x + 'px';
+      span.style.top = y + 'px';
+      span.style.setProperty('--d', durs[i] + 's');
+      span.style.setProperty('--dl', dels[i] + 's');
+      // Rotate each letter to face outward
+      const deg = (angle * 180 / Math.PI) + 90;
+      span.style.transform = `rotate(${deg}deg)`;
+      ring.appendChild(span);
+    }
+  </script>
+</body>
+</html>

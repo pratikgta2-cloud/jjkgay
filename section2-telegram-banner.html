@@ -268,6 +268,69 @@
     .cm.tr { top:12px; right:12px; transform:scaleX(-1); }
     .cm.bl { bottom:12px; left:12px; transform:scaleY(-1); }
     .cm.br { bottom:12px; right:12px; transform:scale(-1); }
+
+    @media (max-width: 900px) {
+      html, body {
+        overflow: auto !important;
+        height: auto !important;
+        min-height: 100vh;
+      }
+      .banner {
+        width: 100% !important;
+        height: 100vh !important;
+        min-height: 400px;
+        flex-direction: column !important;
+        justify-content: center !important;
+        align-items: center !important;
+        padding: 40px 20px !important;
+      }
+      .s-column,
+      .accent-line,
+      .terminal-bg {
+        display: none !important;
+      }
+      .right-content {
+        position: relative !important;
+        right: auto !important;
+        top: auto !important;
+        transform: none !important;
+        text-align: center !important;
+        width: 100% !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        padding: 0 !important;
+        margin-top: 40px !important;
+      }
+      .dexin {
+        font-size: 54px !important;
+        letter-spacing: 5px !important;
+      }
+      .services {
+        font-size: 14px !important;
+        letter-spacing: 3px !important;
+      }
+      .member-badge {
+        position: absolute !important;
+        top: 24px !important;
+        left: 50% !important;
+        right: auto !important;
+        transform: translateX(-50%) !important;
+      }
+      .bottom-line {
+        left: 20px !important;
+        right: 20px !important;
+        bottom: 12px !important;
+      }
+      .bottom-text {
+        font-size: 9px !important;
+        letter-spacing: 2px !important;
+        bottom: 20px !important;
+        width: 90% !important;
+        text-align: center !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -370,26 +433,13 @@
     }
     setInterval(draw, 45);
 
-    // ─── DYNAMIC AUTO-SCALING ───
-    function adjustScale() {
-      const container = document.querySelector('.banner');
-      if (!container) return;
-      const baseWidth = 1920;
-      const baseHeight = 550;
-      const winWidth = window.innerWidth;
-      const winHeight = window.innerHeight;
-      
-      const scaleX = winWidth / baseWidth;
-      const scaleY = winHeight / baseHeight;
-      const scale = Math.min(scaleX, scaleY, 1);
-      
-      container.style.transform = `scale(${scale})`;
-      container.style.transformOrigin = 'center center';
-      container.style.flexShrink = '0';
-    }
-    window.addEventListener('resize', adjustScale);
-    window.addEventListener('load', adjustScale);
-    adjustScale();
+    window.addEventListener('resize', () => {
+      const banner = document.querySelector('.banner');
+      if (banner) {
+        canvas.width = banner.offsetWidth;
+        canvas.height = banner.offsetHeight;
+      }
+    });
   </script>
 </body>
 </html>

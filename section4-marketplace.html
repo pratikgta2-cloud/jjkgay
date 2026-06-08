@@ -399,6 +399,70 @@
     .cm.tr { top:40px; right:14px; transform:scaleX(-1); }
     .cm.bl { bottom:40px; left:14px; transform:scaleY(-1); }
     .cm.br { bottom:40px; right:14px; transform:scale(-1); }
+
+    @media (max-width: 1024px) {
+      html, body {
+        overflow: auto !important;
+        height: auto !important;
+        min-height: 100vh;
+      }
+      .console-page {
+        width: 100% !important;
+        height: auto !important;
+        min-height: 100vh;
+        padding: 60px 20px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: flex-start !important;
+      }
+      .console-layout {
+        width: 100% !important;
+        height: auto !important;
+        flex-direction: column !important;
+        gap: 20px !important;
+      }
+      .control-panel {
+        width: 100% !important;
+        height: auto !important;
+        gap: 16px !important;
+      }
+      .terminal-monitor {
+        width: 100% !important;
+        height: 350px !important;
+      }
+      .market-title {
+        font-size: 28px !important;
+        letter-spacing: 3px !important;
+      }
+      .market-subtitle {
+        font-size: 10px !important;
+        letter-spacing: 2px !important;
+      }
+      .stats {
+        flex-direction: column !important;
+        gap: 12px !important;
+        align-items: center !important;
+        margin-top: 20px !important;
+        font-size: 11px !important;
+      }
+      .tg-btn {
+        width: 100% !important;
+        padding: 12px 20px !important;
+        font-size: 13px !important;
+        text-align: center !important;
+      }
+      .cm {
+        display: none !important;
+      }
+      .s-border {
+        padding: 4px 0 !important;
+        font-size: 14px !important;
+        gap: 8px !important;
+        flex-wrap: wrap !important;
+        height: 28px !important;
+        overflow: hidden !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -689,27 +753,6 @@
     binInput.addEventListener('input', () => {
       binInput.value = binInput.value.replace(/\D/g, '');
     });
-
-    // ─── DYNAMIC AUTO-SCALING ───
-    function adjustScale() {
-      const container = document.querySelector('.console-page');
-      if (!container) return;
-      const baseWidth = 1280;
-      const baseHeight = 720;
-      const winWidth = window.innerWidth;
-      const winHeight = window.innerHeight;
-      
-      const scaleX = winWidth / baseWidth;
-      const scaleY = winHeight / baseHeight;
-      const scale = Math.min(scaleX, scaleY, 1);
-      
-      container.style.transform = `scale(${scale})`;
-      container.style.transformOrigin = 'center center';
-      container.style.flexShrink = '0';
-    }
-    window.addEventListener('resize', adjustScale);
-    window.addEventListener('load', adjustScale);
-    adjustScale();
   </script>
 </body>
 </html>

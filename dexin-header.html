@@ -390,6 +390,53 @@
       40% { opacity: 0.15; }
       41% { opacity: 0.4; }
     }
+
+    @media (max-width: 900px) {
+      html, body {
+        overflow: auto !important;
+        height: auto !important;
+        min-height: 100vh;
+      }
+      .header {
+        width: 100% !important;
+        height: 100vh !important;
+        min-height: 480px;
+        padding: 40px 20px !important;
+      }
+      .s-column,
+      .accent-line,
+      .right-deco {
+        display: none !important;
+      }
+      .content {
+        margin-left: 0 !important;
+        gap: 20px !important;
+        width: 100% !important;
+      }
+      .dexin {
+        font-size: 54px !important;
+        letter-spacing: 4px !important;
+      }
+      .subtext {
+        font-size: 16px !important;
+        letter-spacing: 6px !important;
+      }
+      .top-label {
+        font-size: 10px !important;
+        letter-spacing: 3px !important;
+      }
+      .status-bar {
+        left: 20px !important;
+        right: 20px !important;
+        bottom: 20px !important;
+        flex-wrap: wrap !important;
+        justify-content: center !important;
+        gap: 12px !important;
+      }
+      .status-sep {
+        display: none !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -499,26 +546,10 @@
 
     setInterval(drawMatrix, 45);
 
-    // ─── DYNAMIC AUTO-SCALING ───
-    function adjustScale() {
-      const container = document.getElementById('header');
-      if (!container) return;
-      const baseWidth = 1280;
-      const baseHeight = 720;
-      const winWidth = window.innerWidth;
-      const winHeight = window.innerHeight;
-      
-      const scaleX = winWidth / baseWidth;
-      const scaleY = winHeight / baseHeight;
-      const scale = Math.min(scaleX, scaleY, 1);
-      
-      container.style.transform = `scale(${scale})`;
-      container.style.transformOrigin = 'center center';
-      container.style.flexShrink = '0';
-    }
-    window.addEventListener('resize', adjustScale);
-    window.addEventListener('load', adjustScale);
-    adjustScale();
+    window.addEventListener('resize', () => {
+      canvas.width  = HEADER.offsetWidth;
+      canvas.height = HEADER.offsetHeight;
+    });
   </script>
 </body>
 </html>

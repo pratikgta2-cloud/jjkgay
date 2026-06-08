@@ -369,6 +369,27 @@
       }
     }
     setInterval(draw, 45);
+
+    // ─── DYNAMIC AUTO-SCALING ───
+    function adjustScale() {
+      const container = document.querySelector('.banner');
+      if (!container) return;
+      const baseWidth = 1920;
+      const baseHeight = 550;
+      const winWidth = window.innerWidth;
+      const winHeight = window.innerHeight;
+      
+      const scaleX = winWidth / baseWidth;
+      const scaleY = winHeight / baseHeight;
+      const scale = Math.min(scaleX, scaleY, 1);
+      
+      container.style.transform = `scale(${scale})`;
+      container.style.transformOrigin = 'center center';
+      container.style.flexShrink = '0';
+    }
+    window.addEventListener('resize', adjustScale);
+    window.addEventListener('load', adjustScale);
+    adjustScale();
   </script>
 </body>
 </html>

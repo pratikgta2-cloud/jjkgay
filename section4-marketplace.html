@@ -689,6 +689,27 @@
     binInput.addEventListener('input', () => {
       binInput.value = binInput.value.replace(/\D/g, '');
     });
+
+    // ─── DYNAMIC AUTO-SCALING ───
+    function adjustScale() {
+      const container = document.querySelector('.console-page');
+      if (!container) return;
+      const baseWidth = 1280;
+      const baseHeight = 720;
+      const winWidth = window.innerWidth;
+      const winHeight = window.innerHeight;
+      
+      const scaleX = winWidth / baseWidth;
+      const scaleY = winHeight / baseHeight;
+      const scale = Math.min(scaleX, scaleY, 1);
+      
+      container.style.transform = `scale(${scale})`;
+      container.style.transformOrigin = 'center center';
+      container.style.flexShrink = '0';
+    }
+    window.addEventListener('resize', adjustScale);
+    window.addEventListener('load', adjustScale);
+    adjustScale();
   </script>
 </body>
 </html>
